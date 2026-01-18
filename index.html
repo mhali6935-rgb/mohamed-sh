@@ -1,0 +1,3728 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>إيقونة الارشاد التربوي</title>
+    <!-- إعدادات PWA -->
+    <link rel="manifest" id="manifest">
+    <meta name="theme-color" content="#2c5aa0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="الإرشاد التربوي">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ===== CSS STYLES ===== */
+        :root {
+            --primary-color: #2c5aa0;
+            --secondary-color: #4a90e2;
+            --accent-color: #ff6b6b;
+            --ai-color: #6f42c1;
+            --tip-color: #20c997;
+            --light-color: #f5f7fa;
+            --dark-color: #333;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --border-radius: 10px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #f0f4f8;
+            color: var(--dark-color);
+            line-height: 1.6;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* الهيدر */
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 15px;
+            text-align: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .header.hidden {
+            transform: translateY(-100%);
+        }
+
+        .app-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .app-subtitle {
+            font-size: 0.8rem;
+            opacity: 0.9;
+        }
+
+        /* نصيحة اليوم */
+        .daily-tip {
+            background: linear-gradient(135deg, var(--tip-color), #3dd9a8);
+            color: white;
+            padding: 12px 15px;
+            margin: 15px 0;
+            border-radius: var(--border-radius);
+            box-shadow: 0 3px 10px rgba(32, 201, 151, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .daily-tip::before {
+            content: '💡';
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.5rem;
+            opacity: 0.3;
+        }
+
+        .tip-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .tip-title {
+            font-weight: bold;
+            font-size: 1rem;
+            margin-right: 30px;
+        }
+
+        .tip-content {
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-right: 30px;
+        }
+
+        /* المحتوى الرئيسي */
+        .container {
+            padding: 80px 15px 70px;
+            height: 100vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* قائمة السجلات */
+        .records-menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .record-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 15px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            cursor: pointer;
+            border-top: 4px solid var(--primary-color);
+            text-align: center;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 120px;
+            position: relative;
+        }
+
+        .record-card:hover, .record-card:active {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.12);
+        }
+
+        .record-count {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: var(--accent-color);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(255, 107, 107, 0.3);
+        }
+
+        .record-icon {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .record-info h3 {
+            font-size: 0.95rem;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+            line-height: 1.3;
+        }
+
+        .record-info p {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        /* النماذج */
+        .form-container {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        .form-header {
+            border-bottom: 2px solid #eee;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .form-title {
+            color: var(--primary-color);
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        .form-section {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed #ddd;
+        }
+
+        .section-title {
+            color: var(--secondary-color);
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            padding-right: 10px;
+            border-right: 3px solid var(--secondary-color);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+            font-size: 0.95rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            background: white;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--secondary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+            line-height: 1.5;
+        }
+
+        /* الكاميرا المحسنة */
+        .camera-section {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .camera-preview {
+            width: 150px;
+            height: 150px;
+            background: #e9ecef;
+            border-radius: 8px;
+            margin: 0 auto 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed #adb5bd;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .camera-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .camera-icon {
+            font-size: 2.5rem;
+            color: #adb5bd;
+        }
+
+        .camera-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        /* الأزرار */
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: manipulation;
+            min-height: 44px;
+        }
+
+        .btn-sm {
+            padding: 8px 15px;
+            font-size: 0.9rem;
+            min-height: 36px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover, .btn-primary:active {
+            background-color: #1e4a8a;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover, .btn-secondary:active {
+            background-color: #5a6268;
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .btn-success:hover, .btn-success:active {
+            background-color: #218838;
+        }
+
+        .btn-accent {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-accent:hover, .btn-accent:active {
+            background-color: #ff5252;
+        }
+
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: #212529;
+        }
+
+        .btn-warning:hover, .btn-warning:active {
+            background-color: #e0a800;
+        }
+
+        .btn-icon {
+            margin-right: 8px;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        /* الفوتر */
+        .footer {
+            background: white;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 12px 15px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-around;
+            z-index: 100;
+            transition: transform 0.3s ease;
+        }
+
+        .footer.hidden {
+            transform: translateY(100%);
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: #777;
+            font-size: 0.8rem;
+            cursor: pointer;
+            padding: 8px 10px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 60px;
+            touch-action: manipulation;
+            transition: all 0.3s;
+        }
+
+        .nav-btn.active {
+            color: var(--primary-color);
+            background: rgba(44, 90, 160, 0.1);
+        }
+
+        .nav-btn i {
+            font-size: 1.3rem;
+            margin-bottom: 4px;
+        }
+
+        /* الزر العائم للذكاء الاصطناعي */
+        .ai-float-btn {
+            position: fixed;
+            bottom: 80px;
+            left: 20px;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--ai-color), #8a63d2);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 15px rgba(111, 66, 193, 0.3);
+            cursor: pointer;
+            z-index: 99;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            transition: all 0.3s;
+            touch-action: manipulation;
+        }
+
+        .ai-float-btn:hover, .ai-float-btn:active {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(111, 66, 193, 0.4);
+        }
+
+        /* لوحة المساعدة */
+        .ai-panel {
+            position: fixed;
+            bottom: 145px;
+            left: 20px;
+            right: 20px;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            z-index: 100;
+            display: none;
+            flex-direction: column;
+            max-height: 60vh;
+        }
+
+        .ai-panel.active {
+            display: flex;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .ai-header {
+            background: linear-gradient(135deg, var(--ai-color), #8a63d2);
+            color: white;
+            padding: 15px;
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .ai-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .ai-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        .ai-content {
+            padding: 15px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .ai-question {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            border: 1px solid #e9ecef;
+            transition: all 0.3s;
+        }
+
+        .ai-question:hover, .ai-question:active {
+            background: #e9ecef;
+            border-color: var(--ai-color);
+        }
+
+        .ai-answer {
+            background: #f0f4f8;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: none;
+            border-right: 3px solid var(--ai-color);
+            line-height: 1.6;
+        }
+
+        .ai-answer.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* السجلات المحفوظة - عرض محسن */
+        .saved-record-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border-right: 4px solid var(--success-color);
+            transition: all 0.3s;
+        }
+
+        .saved-record-card:active {
+            transform: translateY(-2px);
+        }
+
+        .saved-record-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .saved-record-title {
+            color: var(--primary-color);
+            font-size: 1.1rem;
+            font-weight: 600;
+            flex: 1;
+        }
+
+        .saved-record-date {
+            color: #666;
+            font-size: 0.8rem;
+            text-align: left;
+            min-width: 120px;
+        }
+
+        .saved-record-content {
+            margin-bottom: 12px;
+        }
+
+        .saved-record-field {
+            margin-bottom: 8px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .saved-record-label {
+            font-weight: 600;
+            color: var(--primary-color);
+            font-size: 0.9rem;
+            margin-bottom: 4px;
+            padding-right: 5px;
+            border-right: 2px solid #eee;
+        }
+
+        .saved-record-value {
+            color: #555;
+            font-size: 0.9rem;
+            word-break: break-word;
+            line-height: 1.5;
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            border-right: 3px solid #e9ecef;
+        }
+
+        .saved-record-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+        }
+
+        .no-records {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .no-records i {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+            color: #ddd;
+        }
+
+        /* الملفات المرفوعة */
+        .uploaded-files {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .file-item {
+            background: white;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid #e9ecef;
+            cursor: pointer;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .file-icon {
+            color: var(--primary-color);
+            font-size: 1.2rem;
+        }
+
+        .file-name {
+            font-weight: 600;
+            color: #444;
+            font-size: 0.9rem;
+            flex: 1;
+        }
+
+        /* الإحصائيات */
+        .statistics-section {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .statistics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .stat-item {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            border-top: 3px solid var(--primary-color);
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin: 8px 0;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        /* زر العودة */
+        .back-to-menu {
+            background: #f8f9fa;
+            color: var(--primary-color);
+            border: 1px solid #ddd;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: inline-flex;
+            align-items: center;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95rem;
+            touch-action: manipulation;
+            transition: all 0.3s;
+        }
+
+        .back-to-menu:hover, .back-to-menu:active {
+            background: #e9ecef;
+        }
+
+        /* الرسائل */
+        .message {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            left: 20px;
+            background: #28a745;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            animation: slideDown 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .message.warning {
+            background: var(--warning-color);
+            color: #212529;
+        }
+
+        .message.info {
+            background: #17a2b8;
+        }
+
+        .message.error {
+            background: #dc3545;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+        }
+
+        /* التكيف مع الشاشات الصغيرة */
+        @media (max-width: 768px) {
+            .records-menu {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .container {
+                padding: 80px 10px 70px;
+            }
+            
+            .form-actions, .saved-record-actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .ai-panel {
+                left: 10px;
+                right: 10px;
+                bottom: 135px;
+                max-height: 50vh;
+            }
+            
+            .ai-float-btn {
+                left: 15px;
+                bottom: 70px;
+                width: 50px;
+                height: 50px;
+            }
+            
+            .statistics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .camera-preview {
+                width: 130px;
+                height: 130px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .app-title {
+                font-size: 1.1rem;
+            }
+            
+            .app-subtitle {
+                font-size: 0.7rem;
+            }
+            
+            .record-card {
+                padding: 12px;
+                min-height: 110px;
+            }
+            
+            .record-icon {
+                font-size: 1.8rem;
+            }
+            
+            .form-container {
+                padding: 15px;
+            }
+            
+            .form-title {
+                font-size: 1.1rem;
+            }
+            
+            .section-title {
+                font-size: 1rem;
+            }
+            
+            .ai-panel {
+                bottom: 120px;
+            }
+            
+            .daily-tip {
+                margin: 10px 0;
+                padding: 10px;
+            }
+            
+            .tip-content {
+                font-size: 0.85rem;
+            }
+        }
+
+        /* الطباعة */
+        @media print {
+            .header, .footer, .form-actions, .back-to-menu, .saved-record-actions,
+            .ai-float-btn, .ai-panel, .btn, .daily-tip, .record-count {
+                display: none !important;
+            }
+            
+            .form-container, .saved-record-card {
+                box-shadow: none;
+                padding: 0;
+                border: none;
+                page-break-inside: avoid;
+            }
+            
+            body {
+                background: white;
+                padding: 0;
+                height: auto;
+                font-size: 12pt;
+            }
+            
+            .container {
+                padding: 0;
+                height: auto;
+                overflow: visible;
+            }
+            
+            .page {
+                display: block !important;
+                animation: none !important;
+            }
+            
+            .saved-record-field {
+                flex-direction: row;
+                margin-bottom: 15px;
+            }
+            
+            .saved-record-label {
+                min-width: 150px;
+                margin-bottom: 0;
+            }
+            
+            .saved-record-value {
+                flex: 1;
+                background: none;
+                border: 1px solid #ddd;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- الهيدر -->
+    <div class="header" id="mainHeader">
+        <div class="app-title">إيقونة الارشاد التربوي</div>
+        <div class="app-subtitle">إعداد الاستاذ محمد شمهود غريب الغراوي - مديرية تربية الكرخ الثالثة</div>
+    </div>
+
+    <!-- المحتوى الرئيسي -->
+    <div class="container" id="mainContainer">
+        <!-- الصفحة الرئيسية -->
+        <div id="page-menu" class="page active">
+            <!-- نصيحة اليوم -->
+            <div class="daily-tip" id="dailyTip">
+                <div class="tip-header">
+                    <div class="tip-title">نصيحة اليوم للمرشد التربوي</div>
+                    <button onclick="changeTip()" style="background: none; border: none; color: white; cursor: pointer;">
+                        <i class="fas fa-redo"></i>
+                    </button>
+                </div>
+                <div class="tip-content" id="tipContent"></div>
+            </div>
+            
+            <!-- قائمة السجلات -->
+            <div class="records-menu" id="records-menu">
+                <!-- السجلات ستظهر هنا -->
+            </div>
+        </div>
+
+        <!-- صفحة السجلات المحفوظة -->
+        <div id="page-saved" class="page">
+            <button class="back-to-menu" onclick="showPage('menu')">
+                <i class="fas fa-arrow-right btn-icon"></i> العودة
+            </button>
+            <h2 style="color: var(--primary-color); margin-bottom: 15px;">السجلات المحفوظة</h2>
+            <div id="saved-records-list"></div>
+        </div>
+
+        <!-- صفحة الإحصائيات -->
+        <div id="page-statistics" class="page">
+            <button class="back-to-menu" onclick="showPage('menu')">
+                <i class="fas fa-arrow-right btn-icon"></i> العودة
+            </button>
+            <h2 style="color: var(--primary-color); margin-bottom: 15px;">إحصائيات المقابلات</h2>
+            <div id="statistics-content"></div>
+        </div>
+
+        <!-- صفحة المساعدة -->
+        <div id="page-help" class="page">
+            <button class="back-to-menu" onclick="showPage('menu')">
+                <i class="fas fa-arrow-right btn-icon"></i> العودة
+            </button>
+            <h2 style="color: var(--primary-color); margin-bottom: 15px;">تعليمات الاستخدام</h2>
+            <div class="form-container">
+                <h3>كيفية الاستخدام:</h3>
+                <ol style="padding-right: 20px; margin-top: 12px;">
+                    <li style="margin-bottom: 8px;">اختر السجل المطلوب من القائمة الرئيسية</li>
+                    <li style="margin-bottom: 8px;">املأ جميع البيانات في الحقول المطلوبة</li>
+                    <li style="margin-bottom: 8px;">استخدم الكاميرا لالتقاط الصور عند الحاجة</li>
+                    <li style="margin-bottom: 8px;">اضغط على زر "حفظ السجل" لحفظ البيانات</li>
+                    <li style="margin-bottom: 8px;">يمكنك عرض السجلال محفوظة من زر "السجلات"</li>
+                    <li style="margin-bottom: 8px;">اضغط على زر 🤖 للحصول على مساعدة ذكية</li>
+                </ol>
+                
+                <h3 style="margin-top: 20px;">لتثبيت التطبيق:</h3>
+                <ol style="padding-right: 20px; margin-top: 12px;">
+                    <li style="margin-bottom: 8px;">افتح التطبيق في متصفح Chrome على الموبايل</li>
+                    <li style="margin-bottom: 8px;">اضغط على زر القائمة (النقاط الثلاث)</li>
+                    <li style="margin-bottom: 8px;">اختر "إضافة إلى الشاشة الرئيسية"</li>
+                    <li style="margin-bottom: 8px;">سيعمل التطبيق بدون إنترنت بعد التثبيت</li>
+                </ol>
+                
+                <h3 style="margin-top: 20px; color: var(--accent-color);">حل مشاكل الكاميرا:</h3>
+                <ol style="padding-right: 20px; margin-top: 12px;">
+                    <li style="margin-bottom: 8px;">تأكد من منح التطبيق إذن استخدام الكاميرا</li>
+                    <li style="margin-bottom: 8px;">استخدم خيار "رفع صورة من الجهاز" كبديل</li>
+                    <li style="margin-bottom: 8px;">جرب المتصفح Chrome إذا لم تعمل في متصفح آخر</li>
+                    <li style="margin-bottom: 8px;">تأكد من أن الكاميرا الأمامية/الخلفية تعمل</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- حاوية النماذج -->
+        <div id="forms-container"></div>
+    </div>
+
+    <!-- زر الذكاء الاصطناعي -->
+    <button class="ai-float-btn" id="aiFloatBtn" onclick="toggleAIPanel()">
+        <i class="fas fa-robot"></i>
+    </button>
+
+    <!-- لوحة المساعدة الذكية -->
+    <div class="ai-panel" id="aiPanel">
+        <div class="ai-header">
+            <div class="ai-title">مساعد المرشد التربوي الذكي</div>
+            <button class="ai-close" onclick="toggleAIPanel()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="ai-content">
+            <div class="form-group" style="margin-bottom: 15px;">
+                <textarea id="aiQuestion" placeholder="اكتب سؤالك هنا... مثلا: كيف أتعامل مع طالب يعاني من مشكلة الغياب المتكرر؟" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ddd; min-height: 80px;"></textarea>
+                <button class="btn btn-primary" onclick="askAI()" style="width: 100%; margin-top: 10px;">
+                    <i class="fas fa-paper-plane btn-icon"></i> أرسل سؤالك
+                </button>
+            </div>
+            
+            <div id="aiResponse" style="display: none;">
+                <div class="ai-answer active" id="aiAnswer">
+                    <!-- الإجابة ستظهر هنا -->
+                </div>
+            </div>
+            
+            <div class="ai-question" onclick="loadPredefinedQuestion(1)">
+                <strong>كيف أتعامل مع الطالب المتأخر دراسياً؟</strong>
+            </div>
+            <div class="ai-answer" id="answer1">
+                <p><strong>الخطوات المقترحة:</strong></p>
+                <p>1. تحديد أسباب التأخر (صحية، نفسية، أسرية، اقتصادية) من خلال مقابلة مع الطالب وولي الأمر</p>
+                <p>2. عقد جلسات إرشادية فردية مع الطالب لمعرفة نقاط الضعف</p>
+                <p>3. التواصل مع ولي الأمر للتعاون في المتابعة والمراقبة</p>
+                <p>4. توفير جلسات تقوية ودعم دراسي بالمدرسة</p>
+                <p>5. متابعة تقدم الطالب شهرياً وتقيم النتائج</p>
+                <p>6. تطبيق نظام المكافآت والتشجيع للتحسن</p>
+            </div>
+            
+            <div class="ai-question" onclick="loadPredefinedQuestion(2)">
+                <strong>كيف أتعامل مع حالات الغياب المتكرر؟</strong>
+            </div>
+            <div class="ai-answer" id="answer2">
+                <p><strong>استراتيجية التعامل مع الغياب:</strong></p>
+                <p>1. التحقق من أسباب الغياب الحقيقية من خلال زيارة منزلية أو اتصال</p>
+                <p>2. التواصل الفوري مع ولي الأمر عند أول غياب</p>
+                <p>3. تطبيق نظام الحوافز للحضور المنتظم</p>
+                <p>4. عقد جلسات توعية بأهمية الانتظام الدراسي</p>
+                <p>5. التعاون مع الإدارة المدرسية لاتخاذ الإجراءات المناسبة</p>
+                <p>6. متابعة الطالب بعد عودته وتوفير دعم دراسي</p>
+            </div>
+            
+            <div class="ai-question" onclick="loadPredefinedQuestion(3)">
+                <strong>كيف أكتشف الطلبة الموهوبين؟</strong>
+            </div>
+            <div class="ai-answer" id="answer3">
+                <p><strong>أساليب الكشف عن الموهوبين:</strong></p>
+                <p>1. مراقبة الأداء في الأنشطة الصفية واللاصفية</p>
+                <p>2. استخدام مقاييس الكشف عن الموهوبين المعتمدة</p>
+                <p>3. التواصل مع المعلمين لجمع المعلومات عن الطلاب المتميزين</p>
+                <p>4. تحليل نتائج الطلاب في المجالات المختلفة</p>
+                <p>5. عقد مقابلات فردية للتعرف على اهتمامات الطلاب</p>
+                <p>6. تنظيم مسابقات وأنشطة لاكتشاف المواهب</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- الفوتر -->
+    <div class="footer" id="mainFooter">
+        <button class="nav-btn active" onclick="showPage('menu')">
+            <i class="fas fa-home"></i>
+            <span>الرئيسية</span>
+        </button>
+        <button class="nav-btn" onclick="showPage('saved')">
+            <i class="fas fa-folder"></i>
+            <span id="savedCount">السجلات</span>
+        </button>
+        <button class="nav-btn" onclick="showPage('statistics')">
+            <i class="fas fa-chart-bar"></i>
+            <span>إحصائيات</span>
+        </button>
+        <button class="nav-btn" onclick="showPage('help')">
+            <i class="fas fa-question-circle"></i>
+            <span>مساعدة</span>
+        </button>
+    </div>
+
+    <script>
+        // ===== JAVASCRIPT CODE =====
+        
+        // بيانات السجلات الـ12 مع تعريفات عربية كاملة للفقرات
+        const records = [
+            { 
+                id: 'case', 
+                title: 'سجل الحالة', 
+                icon: 'fas fa-clipboard-list', 
+                color: '#2c5aa0',
+                description: 'سجل متابعة الحالات الطلابية',
+                fields: {
+                    'case_student_code': '1- رمز الطالب',
+                    'case_birth_date': '2- تاريخ الوالدة',
+                    'case_parent_code': '3- رمز ولي الأمر',
+                    'case_job': '4- المهنة',
+                    'case_family_members': '5- عدد افراد الأسرة',
+                    'case_siblings': '6- عدد الاخوة',
+                    'case_sibling_order': '7- ترتيب بين أخوته',
+                    'case_living_with': '8- يعيش الطالب مع',
+                    'case_source': '9- مصدر الحالة',
+                    'case_registration_date': '10- تاريخ تسجيل الحالة',
+                    'case_type': '11- نوع الحالة',
+                    'case_first_review': '12- تاريخ المرة الأولى',
+                    'case_second_review': '13- تاريخ المرة الثانية',
+                    'case_third_review': '14- تاريخ المرة الثالثة',
+                    'case_fourth_review': '15- تاريخ المرة الرابعة',
+                    'case_first_case_date': '16- تاريخ الحالة الأولى',
+                    'case_summary': '17- موجز عن الحالة',
+                    'case_goal': '18- الهدف العلاجي',
+                    'case_actions': '19- الإجراءات الارشادية',
+                    'case_notes': '20- ملاحظات المتابعة',
+                    'case_end_date': '21- تاريخ انتهاء الحالة',
+                    'case_sessions': '22- عدد الجلسات'
+                }
+            },
+            { 
+                id: 'case-key', 
+                title: 'سجل مفتاح الحالة', 
+                icon: 'fas fa-key', 
+                color: '#4a90e2',
+                description: 'سجل مختصر للحالات',
+                fields: {
+                    'case_key_code': '1- الرمز',
+                    'case_key_name': '2- اسم الطالب',
+                    'case_key_class': '3- الصف والشعبة',
+                    'case_key_type': '4- نوع الحالة',
+                    'case_key_review_date': '5- تاريخ المراجعة',
+                    'case_key_notes': '6- الملاحظات'
+                }
+            },
+            { 
+                id: 'excellence', 
+                title: 'سجل المتفوقين والموهوبين', 
+                icon: 'fas fa-graduation-cap', 
+                color: '#ffc107',
+                description: 'سجل المتفوقين والموهوبين',
+                fields: {
+                    'excellence_name': '1- اسم الطالب',
+                    'excellence_class': '2- الصف والشعبة',
+                    'excellence_address': '3- العنوان',
+                    'excellence_type': '4- نوع التفوق او الموهبة',
+                    'excellence_services': '5- الخدمات المقدمة',
+                    'excellence_guidance': '6- التوجيه المهني',
+                    'excellence_problems': '7- المشكلات',
+                    'excellence_behavior': '8- السلوك التوافقي',
+                    'excellence_actions': '9- الإجراءات',
+                    'excellence_evaluation': '10- التقويم والمتابعة'
+                }
+            },
+            { 
+                id: 'late', 
+                title: 'سجل الطلبة المتأخرين دراسيا', 
+                icon: 'fas fa-clock', 
+                color: '#ff6b6b',
+                description: 'سجل الطلبة المتأخرين',
+                fields: {
+                    'late_name': '1- اسم الطالب',
+                    'late_class': '2- الصف والشعبة',
+                    'late_type': '3- نوع التأخر',
+                    'late_reason': '4- سبب التأخر',
+                    'late_actions': '5- الإجراءات',
+                    'late_evaluation': '6- التقويم والمتابعة'
+                }
+            },
+            { 
+                id: 'absent', 
+                title: 'سجل الطلبة الغائبين', 
+                icon: 'fas fa-user-minus', 
+                color: '#6f42c1',
+                description: 'سجل حالات الغياب',
+                fields: {
+                    'absent_name': '1- اسم الطالب',
+                    'absent_class': '2- الصف والشعبة',
+                    'absent_type': '3- نوع الغياب',
+                    'absent_reason': '4- سبب الغياب',
+                    'absent_actions': '5- الإجراءات',
+                    'absent_evaluation': '6- التقويم والمتابعة'
+                }
+            },
+            { 
+                id: 'health', 
+                title: 'سجل الحالة الصحية', 
+                icon: 'fas fa-heartbeat', 
+                color: '#20c997',
+                description: 'سجل الحالات الصحية',
+                fields: {
+                    'health_name': '1- اسم الطالب',
+                    'health_class': '2- الصف والشعبة',
+                    'health_address': '3- العنوان',
+                    'health_phone': '4- الهاتف',
+                    'health_disease_type': '5- نوع المرض',
+                    'health_effect': '6- تأثير المرض على الطالب',
+                    'health_actions': '7- الإجراءات',
+                    'health_evaluation': '8- التقويم والمتابعة'
+                }
+            },
+            { 
+                id: 'parent-loss', 
+                title: 'سجل فاقدي أحد الوالدين', 
+                icon: 'fas fa-user-friends', 
+                color: '#fd7e14',
+                description: 'سجل فاقدي الوالدين',
+                fields: {
+                    'parent_loss_name': '1- اسم الطالب',
+                    'parent_loss_class': '2- الصف والشعبة',
+                    'parent_loss_address': '3- العنوان',
+                    'parent_loss_type': '4- نوع الفقدان',
+                    'parent_loss_living_with': '5- يعيش الطالب مع',
+                    'parent_loss_guardian': '6- ولي أمر الطالب',
+                    'parent_loss_before_level': '7- المستوى العلمي قبل الفقدان',
+                    'parent_loss_after_level': '8- المستوى العلمي بعد الفقدان',
+                    'parent_loss_behavior': '9- سلوك الطالب ومواظبته',
+                    'parent_loss_actions': '10- الإجراءات',
+                    'parent_loss_evaluation': '11- التقويم والمتابعة'
+                }
+            },
+            { 
+                id: 'guidance', 
+                title: 'سجل الإرشاد الفردي والجمعي', 
+                icon: 'fas fa-comments', 
+                color: '#17a2b8',
+                description: 'سجل جلسات الإرشاد',
+                fields: {
+                    'guidance_title': '1- عنوان الجلسة',
+                    'guidance_general_goal': '2- الهدف العام',
+                    'guidance_specific_goals': '3- الأهداف الخاصة',
+                    'guidance_activities': '4- النشاطات والاستراتيجيات',
+                    'guidance_beneficiary': '5- المستفيد من الجلسة',
+                    'guidance_evaluation': '6- التقويم والمتابعة'
+                }
+            },
+            { 
+                id: 'annual-plan', 
+                title: 'سجل الخطة السنوية', 
+                icon: 'fas fa-calendar-alt', 
+                color: '#28a745',
+                description: 'سجل الخطة السنوية',
+                fields: {
+                    'annual_september': '1- شهر أيلول',
+                    'annual_october': '2- شهر تشرين الأول',
+                    'annual_november': '3- شهر تشرين الثاني',
+                    'annual_december': '4- شهر كانون الأول',
+                    'annual_january': '5- شهر كانون الثاني',
+                    'annual_february': '6- شهر شباط',
+                    'annual_march': '7- شهر آذار',
+                    'annual_april': '8- شهر نيسان',
+                    'annual_may': '9- شهر أيار'
+                }
+            },
+            { 
+                id: 'daily-plan', 
+                title: 'الخطة اليومية', 
+                icon: 'fas fa-calendar-day', 
+                color: '#6610f2',
+                description: 'سجل الخطة اليومية',
+                fields: {
+                    'daily_plan_day': '1- اليوم',
+                    'daily_plan_date': '2- التاريخ',
+                    'daily_plan_activity': '3- النشاط او الموضوع',
+                    'daily_plan_goal': '4- الهدف',
+                    'daily_plan_actions': '5- الإجراءات',
+                    'daily_plan_time': '6- الوقت',
+                    'daily_plan_responsible': '7- المسؤول عن التنفيذ'
+                }
+            },
+            { 
+                id: 'daily-activity', 
+                title: 'سجل النشاط اليومي', 
+                icon: 'fas fa-tasks', 
+                color: '#e83e8c',
+                description: 'سجل النشاط اليومي',
+                fields: {
+                    'daily_activity_day': '1- اليوم',
+                    'daily_activity_date': '2- التاريخ',
+                    'daily_activity_activity': '3- النشاط او الموضوع',
+                    'daily_activity_actions': '4- الإجراءات',
+                    'daily_activity_time': '5- الوقت',
+                    'daily_activity_responsible': '6- المسؤول عن التنفيذ'
+                }
+            },
+            { 
+                id: 'activities', 
+                title: 'سجل الفعاليات', 
+                icon: 'fas fa-file-alt', 
+                color: '#343a40',
+                description: 'سجل الفعاليات والتقارير',
+                fields: {
+                    'quarter_report': '1- التقرير الفصلي',
+                    'annual_research': '2- البحث السنوي',
+                    'other_reports': '3- تقارير أخرى'
+                }
+            },
+            { 
+                id: 'statistics', 
+                title: 'إحصائيات المقابلات', 
+                icon: 'fas fa-chart-bar', 
+                color: '#6f42c1',
+                description: 'إحصائيات المقابلات',
+                fields: {}
+            }
+        ];
+
+        // نصائح اليوم للمرشدين التربويين
+        const dailyTips = [
+            "المرشد التربوي الناجح هو من يستمع أكثر مما يتكلم، فمن خلال الاستماع الجيد تكتشف احتياجات الطالب الحقيقية.",
+            "بناء الثقة مع الطالب هي الأساس في أي علاقة إرشادية ناجحة، كن صادقاً ومتسقاً في تعاملك.",
+            "لا تتعجل في إصدار الأحكام على الطلبة، فكل حالة فريدة وتحتاج لفهم عميق لأبعادها.",
+            "التواصل الفعال مع أولياء الأمور يضاعف من فعالية البرامج الإرشادية، اجعلهم شركاء في العملية.",
+            "استخدم لغة الجسد الإيجابية: ابتسامة صادقة ونظرة محفزة قد تغير من موقف طالب متردد.",
+            "المرونة في التعامل مع الحالات المختلفة مفتاح النجاح، لا تتعامل بمنهج واحد مع جميع الطلبة.",
+            "توثيق الحالات بشكل دقيق يساعد في متابعة التطور ورصد التحسن بدقة علمية.",
+            "تعاون مع المعلمين والإدارة المدرسية، فالعمل الإرشادي الفعال يتطلب فريقاً متكاملاً.",
+            "احتفل بالنجاحات الصغيرة، فكل تقدم في سلوك أو تحصيل طالب هو إنجاز يستحق التقدير.",
+            "طور نفسك باستمرار، فالعلم في تطور ومهارات الإرشاد تتجدد مع كل بحث ودراسة جديدة.",
+            "حافظ على سرية المعلومات، فهي أساس الثقة والأمانة المهنية في العمل الإرشادي.",
+            "استخدم الأسئلة المفتوحة لتحفيز الطالب على التعبير عن مشاعره وأفكاره بحرية.",
+            "خصص وقتاً للراحة والتفريغ النفسي، فصحتك النفسية أساس لعطائك المهني.",
+            "كن قدوة في سلوكك وأخلاقك، فأنت نموذج يحتذى به في المدرسة والمجتمع.",
+            "استخدم القصص والحكايات في جلساتك الإرشادية، فهي أسلوب مؤثر في نقل القيم والأفكار."
+        ];
+
+        // المعرفة الأساسية للذكاء الاصطناعي (تعمل بدون إنترنت)
+        const aiKnowledge = {
+            "الغياب": [
+                "1. التحقق من أسباب الغياب الحقيقية",
+                "2. التواصل الفوري مع ولي الأمر",
+                "3. تطبيق نظام الحوافز للحضور المنتظم",
+                "4. عقد جلسات توعية بأهمية الانتظام الدراسي",
+                "5. التعاون مع الإدارة المدرسية لاتخاذ الإجراءات",
+                "6. متابعة الطالب بعد عودته وتوفير دعم دراسي"
+            ],
+            "التأخر الدراسي": [
+                "1. تحديد أسباب التأخر (صحية، نفسية، أسرية، اقتصادية)",
+                "2. عقد جلسات إرشادية فردية مع الطالب",
+                "3. التواصل مع ولي الأمر للتعاون في المتابعة",
+                "4. توفير جلسات تقوية ودعم دراسي",
+                "5. متابعة تقدم الطالب وتقيم النتائج",
+                "6. تطبيق نظام المكافآت والتشجيع للتحسن"
+            ],
+            "الموهوبين": [
+                "1. مراقبة الأداء في الأنشطة الصفية واللاصفية",
+                "2. استخدام مقاييس الكشف عن الموهوبين",
+                "3. التواصل مع المعلمين لجمع المعلومات",
+                "4. تحليل نتائج الطلاب في المجالات المختلفة",
+                "5. عقد مقابلات فردية للتعرف على اهتمامات الطلاب",
+                "6. تنظيم مسابقات وأنشطة لاكتشاف المواهب"
+            ],
+            "الصحية": [
+                "1. التعاون مع الممرضة المدرسية",
+                "2. التواصل مع أولياء الأمور للحصول على معلومات كاملة",
+                "3. توفير بيئة مدرسية مناسبة للحالة الصحية",
+                "4. توعية الطلاب الآخرين بطريقة التعامل مع زملائهم",
+                "5. متابعة الحالة الصحية بشكل دوري",
+                "6. تقديم الدعم النفسي للطالب المريض"
+            ],
+            "سلوكية": [
+                "1. تحليل أسباب السلوك غير المرغوب",
+                "2. عقد جلسات إرشادية فردية وجماعية",
+                "3. تطبيق نظام الثواب والعقاب المناسب",
+                "4. التعاون مع الأسرة في تعديل السلوك",
+                "5. متابعة التطور السلوكي للطالب",
+                "6. استخدام أسلوب النمذجة والتقليد الإيجابي"
+            ],
+            "عاطفية": [
+                "1. توفير بيئة آمنة للتعبير عن المشاعر",
+                "2. تعليم الطالب مهارات إدارة المشاعر",
+                "3. استخدام أساليب الإرشاد العاطفي",
+                "4. التعاون مع الاختصاصي النفسي عند الحاجة",
+                "5. تنمية الذكاء العاطفي لدى الطالب",
+                "6. متابعة التطور العاطفي بشكل مستمر"
+            ],
+            "أسري": [
+                "1. التواصل الفعال مع الأسرة",
+                "2. تقديم الإرشاد الأسري عند الحاجة",
+                "3. التعاون مع الأخصائي الاجتماعي",
+                "4. متابعة الظروف الأسرية للطالب",
+                "5. تقديم الدعم النفسي والاجتماعي",
+                "6. توجيه الأسرة للجهات المختصة عند الحاجة"
+            ]
+        };
+
+        // المتغيرات العامة
+        let cameraStream = null;
+        let currentCameraRecord = null;
+        let currentRecordId = null;
+        let editingRecordId = null;
+        let isFormOpen = false;
+        let uploadedFiles = {
+            'quarter_report': [],
+            'annual_research': [],
+            'other_reports': [],
+            'plan': [],
+            'excellence': [],
+            'health': [],
+            'parent_loss': []
+        };
+
+        // === دوال التطبيق الأساسية ===
+        
+        // تهيئة التطبيق
+        function initApp() {
+            console.log("تهيئة التطبيق...");
+            
+            // إنشاء manifest ديناميكي
+            createManifest();
+            
+            // إنشاء service worker ديناميكي
+            createServiceWorker();
+            
+            // تهيئة المكونات
+            renderRecordsMenu();
+            updateSavedRecordsCount();
+            createStatisticsPage();
+            setupScrollHide();
+            showDailyTip();
+            
+            // تحميل الملفات المرفوعة
+            loadUploadedFiles();
+            
+            // إظهار رسالة الترحيب
+            if (!navigator.onLine) {
+                showMessage('التطبيق يعمل بدون اتصال بالإنترنت', 'info');
+            } else {
+                showMessage('مرحباً في تطبيق الإرشاد التربوي', 'success');
+            }
+            
+            console.log("تم تهيئة التطبيق بنجاح");
+        }
+
+        // عرض نصيحة اليوم
+        function showDailyTip() {
+            const tipIndex = localStorage.getItem('dailyTipIndex') || 0;
+            const tipContent = document.getElementById('tipContent');
+            tipContent.textContent = dailyTips[tipIndex % dailyTips.length];
+        }
+
+        // تغيير نصيحة اليوم
+        function changeTip() {
+            let tipIndex = parseInt(localStorage.getItem('dailyTipIndex') || 0);
+            tipIndex = (tipIndex + 1) % dailyTips.length;
+            localStorage.setItem('dailyTipIndex', tipIndex);
+            document.getElementById('tipContent').textContent = dailyTips[tipIndex];
+            showMessage('تم تحديث نصيحة اليوم', 'success');
+        }
+
+        // حساب عدد السجلات لكل نوع
+        function getRecordCount(recordId) {
+            const savedRecords = JSON.parse(localStorage.getItem('savedRecords') || '[]');
+            return savedRecords.filter(record => record.recordId === recordId).length;
+        }
+
+        // إنشاء manifest ديناميكي
+        function createManifest() {
+            const manifest = {
+                "name": "إيقونة الارشاد التربوي",
+                "short_name": "الإرشاد التربوي",
+                "description": "تطبيق سجلات المرشد التربوي - إعداد الاستاذ محمد شمهود غريب الغراوي",
+                "start_url": "./",
+                "display": "standalone",
+                "background_color": "#2c5aa0",
+                "theme_color": "#2c5aa0",
+                "orientation": "portrait",
+                "icons": [
+                    {
+                        "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgdmlld0JveD0iMCAwIDE5MiAxOTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiBmaWxsPSIjMmM1YUEwIi8+CjxwYXRoIGQ9Ik05NiA0MEwxMjAgNjRINzJMOTYgNDBaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMTIwIDY0Vjk2SDEyMEw5NiA3MkwxMjAgNjRaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMTIwIDk2VjEyOEg3Mkw5NiAxMDRMMTIwIDk2WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTcyIDEyOFY2NEw5NiA4OEw3MiAxMjhaIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K",
+                        "sizes": "192x192",
+                        "type": "image/svg+xml"
+                    }
+                ]
+            };
+            
+            const manifestJson = JSON.stringify(manifest);
+            const blob = new Blob([manifestJson], { type: 'application/json' });
+            const manifestURL = URL.createObjectURL(blob);
+            
+            document.getElementById('manifest').href = manifestURL;
+        }
+
+        // إنشاء service worker ديناميكي
+        function createServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                const swCode = `
+                    const CACHE_NAME = 'guidance-app-v3';
+                    const urlsToCache = [
+                        './',
+                        'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css'
+                    ];
+
+                    self.addEventListener('install', event => {
+                        event.waitUntil(
+                            caches.open(CACHE_NAME)
+                                .then(cache => {
+                                    return cache.addAll(urlsToCache);
+                                })
+                        );
+                    });
+
+                    self.addEventListener('fetch', event => {
+                        event.respondWith(
+                            caches.match(event.request)
+                                .then(response => {
+                                    return response || fetch(event.request);
+                                })
+                        );
+                    });
+
+                    self.addEventListener('activate', event => {
+                        event.waitUntil(
+                            caches.keys().then(cacheNames => {
+                                return Promise.all(
+                                    cacheNames.map(cacheName => {
+                                        if (cacheName !== CACHE_NAME) {
+                                            return caches.delete(cacheName);
+                                        }
+                                    })
+                                );
+                            })
+                        );
+                    });
+                `;
+                
+                try {
+                    const blob = new Blob([swCode], { type: 'application/javascript' });
+                    const swURL = URL.createObjectURL(blob);
+                    
+                    navigator.serviceWorker.register(swURL)
+                        .then(registration => {
+                            console.log('Service Worker registered with scope:', registration.scope);
+                        })
+                        .catch(err => {
+                            console.log('Service Worker registration failed:', err);
+                        });
+                } catch (error) {
+                    console.log('Error creating service worker:', error);
+                }
+            }
+        }
+
+        // عرض قائمة السجلات مع عدد الحالات
+        function renderRecordsMenu() {
+            const menuContainer = document.getElementById('records-menu');
+            menuContainer.innerHTML = '';
+            
+            records.forEach(record => {
+                const recordCount = getRecordCount(record.id);
+                const recordCard = document.createElement('div');
+                recordCard.className = 'record-card';
+                recordCard.style.borderTopColor = record.color;
+                recordCard.onclick = () => openRecordForm(record.id);
+                
+                recordCard.innerHTML = `
+                    ${recordCount > 0 ? `<div class="record-count">${recordCount}</div>` : ''}
+                    <div class="record-icon" style="color: ${record.color}">
+                        <i class="${record.icon}"></i>
+                    </div>
+                    <div class="record-info">
+                        <h3>${record.title}</h3>
+                        <p>${record.description}</p>
+                        ${recordCount > 0 ? `<small style="color: ${record.color}; font-weight: bold;">${recordCount} حالة</small>` : ''}
+                    </div>
+                `;
+                
+                menuContainer.appendChild(recordCard);
+            });
+        }
+
+        // فتح نموذج السجل
+        function openRecordForm(recordId) {
+            currentRecordId = recordId;
+            editingRecordId = null;
+            isFormOpen = true;
+            
+            // إخفاء الهيدر والفوتر
+            document.getElementById('mainHeader').classList.add('hidden');
+            document.getElementById('mainFooter').classList.add('hidden');
+            
+            // إخفاء جميع الصفحات
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // البحث عن صفحة النموذج
+            let formPage = document.getElementById(`page-form-${recordId}`);
+            
+            // إذا لم تكن موجودة، إنشاؤها
+            if (!formPage) {
+                formPage = createRecordFormPage(recordId);
+                document.getElementById('forms-container').appendChild(formPage);
+            }
+            
+            // إظهار صفحة النموذج
+            formPage.classList.add('active');
+            
+            // إضافة حدث التمرير لإخفاء الهيدر
+            setupFormScroll();
+        }
+
+        // إعداد التمرير للنماذج
+        function setupFormScroll() {
+            const container = document.getElementById('mainContainer');
+            let lastScrollTop = 0;
+            
+            container.onscroll = function() {
+                const scrollTop = container.scrollTop;
+                
+                if (scrollTop > lastScrollTop && scrollTop > 100) {
+                    // التمرير لأسفل
+                    document.getElementById('mainHeader').classList.add('hidden');
+                } else {
+                    // التمرير لأعلى
+                    document.getElementById('mainHeader').classList.remove('hidden');
+                }
+                
+                lastScrollTop = scrollTop;
+            };
+        }
+
+        // إنشاء صفحة نموذج السجل
+        function createRecordFormPage(recordId) {
+            const record = records.find(r => r.id === recordId);
+            
+            const formPage = document.createElement('div');
+            formPage.id = `page-form-${recordId}`;
+            formPage.className = 'page';
+            
+            formPage.innerHTML = `
+                <button class="back-to-menu" onclick="closeForm()">
+                    <i class="fas fa-arrow-right btn-icon"></i> العودة للقائمة
+                </button>
+                <div class="form-container">
+                    <div class="form-header">
+                        <h2 class="form-title">${record.title}</h2>
+                        <button class="btn btn-accent" onclick="saveRecord('${recordId}')">
+                            <i class="fas fa-save btn-icon"></i> حفظ السجل
+                        </button>
+                    </div>
+                    <div class="form-content" id="form-content-${recordId}">
+                        ${getRecordFormContent(recordId)}
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-success" onclick="saveRecord('${recordId}')">
+                            <i class="fas fa-save btn-icon"></i> حفظ السجل
+                        </button>
+                        <button class="btn btn-secondary" onclick="resetForm('${recordId}')">
+                            <i class="fas fa-redo btn-icon"></i> تفريغ الحقول
+                        </button>
+                        <button class="btn btn-primary" onclick="printCurrentForm()">
+                            <i class="fas fa-print btn-icon"></i> طباعة السجل
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            return formPage;
+        }
+
+        // الحصول على محتوى النموذج حسب نوع السجل
+        function getRecordFormContent(recordId) {
+            switch(recordId) {
+                case 'case':
+                    return createCaseForm();
+                case 'case-key':
+                    return createCaseKeyForm();
+                case 'excellence':
+                    return createExcellenceForm();
+                case 'late':
+                    return createLateStudentsForm();
+                case 'absent':
+                    return createAbsentStudentsForm();
+                case 'health':
+                    return createHealthForm();
+                case 'parent-loss':
+                    return createParentLossForm();
+                case 'guidance':
+                    return createGuidanceForm();
+                case 'annual-plan':
+                    return createAnnualPlanForm();
+                case 'daily-plan':
+                    return createDailyPlanForm();
+                case 'daily-activity':
+                    return createDailyActivityForm();
+                case 'activities':
+                    return createActivitiesForm();
+                default:
+                    return '<p>نموذج غير متوفر</p>';
+            }
+        }
+
+        // إغلاق النموذج
+        function closeForm() {
+            isFormOpen = false;
+            
+            // إظهار الهيدر والفوتر
+            document.getElementById('mainHeader').classList.remove('hidden');
+            document.getElementById('mainFooter').classList.remove('hidden');
+            
+            // إخفاء صفحة النموذج
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // إظهار الصفحة الرئيسية
+            document.getElementById('page-menu').classList.add('active');
+            
+            // تحديث أزرار التنقل
+            updateNavButtons('menu');
+            
+            // تحديث عدد السجلات
+            renderRecordsMenu();
+            
+            // إزالة حدث التمرير
+            document.getElementById('mainContainer').onscroll = null;
+        }
+
+        // حفظ السجل مع الملفات المرفوعة
+        function saveRecord(recordId) {
+            const formContent = document.getElementById(`form-content-${recordId}`);
+            const inputs = formContent.querySelectorAll('input, select, textarea');
+            const formData = {};
+            
+            // جمع البيانات
+            inputs.forEach(input => {
+                if (input.id && input.type !== 'button') {
+                    formData[input.id] = input.value;
+                }
+            });
+            
+            // إضافة الملفات المرفوعة
+            if (uploadedFiles[recordId]) {
+                formData.uploadedFiles = uploadedFiles[recordId];
+            }
+            
+            // معلومات إضافية
+            const record = records.find(r => r.id === recordId);
+            formData.recordTitle = record.title;
+            formData.recordId = recordId;
+            formData.savedAt = new Date().toLocaleString('ar-IQ');
+            formData.savedTimestamp = Date.now();
+            formData.fieldsInfo = record.fields;
+            
+            // حفظ في التخزين المحلي
+            let savedRecords = JSON.parse(localStorage.getItem('savedRecords') || '[]');
+            savedRecords.push(formData);
+            localStorage.setItem('savedRecords', JSON.stringify(savedRecords));
+            
+            // تحديث العد
+            updateSavedRecordsCount();
+            renderRecordsMenu();
+            
+            // إظهار رسالة النجاح
+            showMessage('تم حفظ السجل بنجاح', 'success');
+            
+            // العودة للقائمة
+            setTimeout(() => closeForm(), 1000);
+        }
+
+        // تفريغ الحقول
+        function resetForm(recordId) {
+            if (confirm('هل تريد تفريغ جميع الحقول؟')) {
+                const formContent = document.getElementById(`form-content-${recordId}`);
+                const inputs = formContent.querySelectorAll('input, select, textarea');
+                
+                inputs.forEach(input => {
+                    if (input.type !== 'button') {
+                        input.value = '';
+                    }
+                });
+                
+                // تفريغ معاينة الكاميرا
+                const preview = document.getElementById(`${recordId}_camera_preview`);
+                if (preview) {
+                    preview.innerHTML = '<i class="fas fa-camera camera-icon"></i>';
+                }
+                
+                // تفريغ التواريخ المتعددة
+                const dateLists = formContent.querySelectorAll('.date-list');
+                dateLists.forEach(list => {
+                    list.innerHTML = '';
+                });
+            }
+        }
+
+        // طباعة النموذج الحالي
+        function printCurrentForm() {
+            // إنشاء نافذة طباعة
+            const printWindow = window.open('', '_blank');
+            const record = records.find(r => r.id === currentRecordId);
+            const formContent = document.getElementById(`form-content-${currentRecordId}`);
+            const inputs = formContent.querySelectorAll('input, select, textarea');
+            
+            let printContent = `
+                <!DOCTYPE html>
+                <html dir="rtl">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>${record.title}</title>
+                    <style>
+                        body { 
+                            font-family: 'Arial', sans-serif; 
+                            line-height: 1.6; 
+                            padding: 20px; 
+                            color: #333; 
+                        }
+                        h1 { color: #2c5aa0; text-align: center; margin-bottom: 30px; }
+                        .section { margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid #ddd; }
+                        .section-title { color: #4a90e2; font-size: 18px; margin-bottom: 10px; }
+                        .field { margin-bottom: 10px; }
+                        .label { font-weight: bold; color: #555; margin-bottom: 5px; }
+                        .value { padding: 8px; background: #f5f5f5; border-radius: 4px; }
+                        .date { color: #666; text-align: left; margin-top: 30px; }
+                        @media print {
+                            body { font-size: 12pt; }
+                            .no-print { display: none; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <h1>${record.title}</h1>
+                    <div class="date">تاريخ الطباعة: ${new Date().toLocaleString('ar-IQ')}</div>
+            `;
+            
+            // جمع البيانات لعرضها
+            inputs.forEach(input => {
+                if (input.value && input.value.trim() !== '') {
+                    let fieldName = input.id.replace(/_/g, ' ');
+                    fieldName = fieldName.charAt(0).toUpperCase() + fieldName.slice(1);
+                    
+                    printContent += `
+                        <div class="field">
+                            <div class="label">${fieldName}:</div>
+                            <div class="value">${input.value}</div>
+                        </div>
+                    `;
+                }
+            });
+            
+            printContent += `
+                    <button class="no-print" onclick="window.print()" style="
+                        background: #2c5aa0; 
+                        color: white; 
+                        border: none; 
+                        padding: 10px 20px; 
+                        border-radius: 5px; 
+                        margin-top: 20px; 
+                        cursor: pointer;
+                    ">
+                        طباعة
+                    </button>
+                </body>
+                </html>
+            `;
+            
+            printWindow.document.write(printContent);
+            printWindow.document.close();
+            printWindow.focus();
+            
+            // الانتظار قليلاً ثم فتح نافذة الطباعة
+            setTimeout(() => {
+                printWindow.print();
+            }, 500);
+        }
+
+        // عرض صفحة
+        function showPage(pageId) {
+            // إخفاء جميع الصفحات
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // إظهار الصفحة المطلوبة
+            document.getElementById(`page-${pageId}`).classList.add('active');
+            
+            // إذا كانت صفحة السجلات المحفوظة، تحميلها
+            if (pageId === 'saved') {
+                loadSavedRecordsList();
+            }
+            
+            // تحديث أزرار التنقل
+            updateNavButtons(pageId);
+        }
+
+        // تحديث أزرار التنقل
+        function updateNavButtons(activePage) {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            const activeBtn = document.querySelector(`.nav-btn[onclick*="${activePage}"]`);
+            if (activeBtn) {
+                activeBtn.classList.add('active');
+            }
+        }
+
+        // تحديث عدد السجلات المحفوظة
+        function updateSavedRecordsCount() {
+            const savedRecords = JSON.parse(localStorage.getItem('savedRecords') || '[]');
+            const savedCount = document.getElementById('savedCount');
+            
+            if (savedRecords.length > 0) {
+                savedCount.textContent = `السجلات (${savedRecords.length})`;
+            } else {
+                savedCount.textContent = 'السجلات';
+            }
+        }
+
+        // تحميل قائمة السجلات المحفوظة مع عرض الفقرات بالعربية
+        function loadSavedRecordsList() {
+            const savedRecords = JSON.parse(localStorage.getItem('savedRecords') || '[]');
+            const recordsList = document.getElementById('saved-records-list');
+            
+            if (savedRecords.length === 0) {
+                recordsList.innerHTML = `
+                    <div class="no-records">
+                        <i class="fas fa-folder-open"></i>
+                        <p>لا توجد سجلات محفوظة بعد</p>
+                        <p>يمكنك حفظ سجلال جديدة من القائمة الرئيسية</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // ترتيب السجلات من الأحدث إلى الأقدم
+            savedRecords.sort((a, b) => b.savedTimestamp - a.savedTimestamp);
+            
+            let html = '';
+            savedRecords.forEach((record, index) => {
+                const recordInfo = records.find(r => r.id === record.recordId) || records[0];
+                const fieldsInfo = record.fieldsInfo || recordInfo.fields;
+                
+                let fieldsContent = '';
+                
+                // عرض جميع الفقرات باللغة العربية
+                for (const key in record) {
+                    if (key !== 'recordTitle' && key !== 'recordId' && key !== 'savedAt' && 
+                        key !== 'savedTimestamp' && key !== 'fieldsInfo' && key !== 'uploadedFiles' &&
+                        fieldsInfo[key]) {
+                        
+                        const value = record[key] || 'لم يتم تعبئة هذا الحقل';
+                        fieldsContent += `
+                            <div class="saved-record-field">
+                                <div class="saved-record-label">${fieldsInfo[key]}:</div>
+                                <div class="saved-record-value">${value.toString().replace(/\n/g, '<br>')}</div>
+                            </div>
+                        `;
+                    }
+                }
+                
+                // عرض الملفات المرفوعة إن وجدت
+                if (record.uploadedFiles && record.uploadedFiles.length > 0) {
+                    fieldsContent += `
+                        <div class="saved-record-field">
+                            <div class="saved-record-label">الملفات المرفوعة:</div>
+                            <div class="saved-record-value">
+                    `;
+                    
+                    record.uploadedFiles.forEach((file, idx) => {
+                        fieldsContent += `
+                            <div style="margin-bottom: 5px; padding: 5px; background: white; border-radius: 4px; border-right: 2px solid var(--primary-color);">
+                                <i class="fas fa-file" style="color: var(--primary-color); margin-left: 5px;"></i>
+                                ${file.name}
+                                <small style="color: #666; margin-right: 10px;">(${formatFileSize(file.size)})</small>
+                                <button onclick="openFile('${file.data}', '${file.type}', '${file.name}')" style="background: var(--primary-color); color: white; border: none; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; cursor: pointer;">
+                                    <i class="fas fa-eye"></i> عرض
+                                </button>
+                            </div>
+                        `;
+                    });
+                    
+                    fieldsContent += `</div></div>`;
+                }
+                
+                html += `
+                    <div class="saved-record-card" style="border-right-color: ${recordInfo.color}">
+                        <div class="saved-record-header">
+                            <div class="saved-record-title">
+                                <i class="${recordInfo.icon}" style="color: ${recordInfo.color}; margin-left: 5px;"></i>
+                                ${record.recordTitle}
+                            </div>
+                            <div class="saved-record-date">${record.savedAt}</div>
+                        </div>
+                        <div class="saved-record-content">
+                            ${fieldsContent}
+                        </div>
+                        <div class="saved-record-actions">
+                            <button class="btn btn-sm btn-primary" onclick="viewRecord(${record.savedTimestamp})">
+                                <i class="fas fa-eye"></i> عرض كامل
+                            </button>
+                            <button class="btn btn-sm btn-accent" onclick="deleteRecord(${record.savedTimestamp})">
+                                <i class="fas fa-trash"></i> حذف
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            recordsList.innerHTML = html;
+        }
+
+        // فتح ملف
+        function openFile(fileData, fileType, fileName) {
+            // إنشاء رابط لتحميل الملف
+            const blob = dataURLtoBlob(fileData);
+            const url = URL.createObjectURL(blob);
+            
+            // إنشاء عنصر <a> لفتح الملف
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            a.target = '_blank';
+            
+            // إضافة العنصر للنقر عليه
+            document.body.appendChild(a);
+            a.click();
+            
+            // تنظيف
+            setTimeout(() => {
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }, 100);
+        }
+
+        // تحويل dataURL إلى Blob
+        function dataURLtoBlob(dataURL) {
+            const parts = dataURL.split(',');
+            const mime = parts[0].match(/:(.*?);/)[1];
+            const bstr = atob(parts[1]);
+            let n = bstr.length;
+            const u8arr = new Uint8Array(n);
+            
+            while (n--) {
+                u8arr[n] = bstr.charCodeAt(n);
+            }
+            
+            return new Blob([u8arr], { type: mime });
+        }
+
+        // عرض السجل كاملاً مع الفقرات العربية
+        function viewRecord(timestamp) {
+            const savedRecords = JSON.parse(localStorage.getItem('savedRecords') || '[]');
+            const record = savedRecords.find(r => r.savedTimestamp === timestamp);
+            
+            if (!record) {
+                showMessage('لم يتم العثور على السجل', 'error');
+                return;
+            }
+            
+            const recordInfo = records.find(r => r.id === record.recordId) || records[0];
+            const fieldsInfo = record.fieldsInfo || recordInfo.fields;
+            
+            let viewContent = `
+                <div style="max-width: 800px; margin: 0 auto;">
+                    <h2 style="color: var(--primary-color); margin-bottom: 20px; text-align: center;">
+                        ${record.recordTitle}
+                    </h2>
+                    <div style="background: white; padding: 25px; border-radius: var(--border-radius); box-shadow: 0 3px 10px rgba(0,0,0,0.1);">
+            `;
+            
+            // عرض جميع الحقول باللغة العربية
+            for (const key in record) {
+                if (key !== 'recordTitle' && key !== 'recordId' && key !== 'savedAt' && 
+                    key !== 'savedTimestamp' && key !== 'fieldsInfo' && key !== 'uploadedFiles' &&
+                    fieldsInfo[key]) {
+                    
+                    const value = record[key] || 'لم يتم تعبئة هذا الحقل';
+                    viewContent += `
+                        <div style="margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #eee;">
+                            <div style="font-weight: bold; color: var(--primary-color); margin-bottom: 5px; font-size: 1.1rem;">
+                                ${fieldsInfo[key]}:
+                            </div>
+                            <div style="color: #555; font-size: 1rem; line-height: 1.6; padding: 10px; background: #f8f9fa; border-radius: 6px;">
+                                ${value.toString().replace(/\n/g, '<br>')}
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+            
+            // عرض الملفات المرفوعة
+            if (record.uploadedFiles && record.uploadedFiles.length > 0) {
+                viewContent += `
+                    <div style="margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #eee;">
+                        <div style="font-weight: bold; color: var(--primary-color); margin-bottom: 5px; font-size: 1.1rem;">
+                            الملفات المرفوعة:
+                        </div>
+                        <div style="color: #555; padding: 10px; background: #f8f9fa; border-radius: 6px;">
+                `;
+                
+                record.uploadedFiles.forEach((file, idx) => {
+                    viewContent += `
+                        <div style="margin-bottom: 5px; padding: 8px; background: white; border-radius: 4px; border-right: 3px solid var(--primary-color); display: flex; align-items: center; justify-content: space-between;">
+                            <div>
+                                <i class="fas fa-file" style="color: var(--primary-color); margin-left: 8px;"></i>
+                                <strong>${file.name}</strong>
+                                <span style="color: #666; font-size: 0.9rem; margin-right: 10px;">(${formatFileSize(file.size)})</span>
+                            </div>
+                            <button onclick="openFile('${file.data}', '${file.type}', '${file.name}')" style="background: var(--primary-color); color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;">
+                                <i class="fas fa-eye"></i> عرض الملف
+                            </button>
+                        </div>
+                    `;
+                });
+                
+                viewContent += `</div></div>`;
+            }
+            
+            viewContent += `
+                        <div style="text-align: center; margin-top: 25px; padding-top: 15px; border-top: 2px solid #eee;">
+                            <div style="color: #666; font-size: 0.9rem;">
+                                تم الحفظ في: ${record.savedAt}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 20px;">
+                        <button class="btn btn-primary" onclick="printRecord(${timestamp})" style="margin: 5px;">
+                            <i class="fas fa-print btn-icon"></i> طباعة السجل
+                        </button>
+                        <button class="btn btn-secondary" onclick="showPage('saved')" style="margin: 5px;">
+                            <i class="fas fa-arrow-right btn-icon"></i> العودة للسجلات
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            // إنشاء نافذة العرض
+            const viewModal = document.createElement('div');
+            viewModal.id = 'view-modal';
+            viewModal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0,0,0,0.95);
+                z-index: 1000;
+                overflow-y: auto;
+                padding: 20px;
+            `;
+            
+            viewModal.innerHTML = `
+                <div style="position: relative;">
+                    <button onclick="closeViewModal()" style="position: absolute; left: 0; top: -10px; background: var(--accent-color); color: white; border: none; border-radius: 50%; width: 40px; height: 40px; font-size: 1.5rem; cursor: pointer; z-index: 1001;">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    ${viewContent}
+                </div>
+            `;
+            
+            document.body.appendChild(viewModal);
+        }
+
+        // طباعة السجل
+        function printRecord(timestamp) {
+            const savedRecords = JSON.parse(localStorage.getItem('savedRecords') || '[]');
+            const record = savedRecords.find(r => r.savedTimestamp === timestamp);
+            const recordInfo = records.find(r => r.id === record.recordId) || records[0];
+            const fieldsInfo = record.fieldsInfo || recordInfo.fields;
+            
+            let printContent = `
+                <!DOCTYPE html>
+                <html dir="rtl">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>${record.recordTitle}</title>
+                    <style>
+                        body { 
+                            font-family: 'Arial', sans-serif; 
+                            line-height: 1.6; 
+                            padding: 20px; 
+                            color: #333; 
+                            max-width: 800px;
+                            margin: 0 auto;
+                        }
+                        h1 { color: #2c5aa0; text-align: center; margin-bottom: 30px; border-bottom: 2px solid #2c5aa0; padding-bottom: 10px; }
+                        .field { margin-bottom: 15px; }
+                        .label { font-weight: bold; color: #555; margin-bottom: 5px; font-size: 14pt; }
+                        .value { padding: 10px; background: #f5f5f5; border-radius: 4px; font-size: 13pt; line-height: 1.8; }
+                        .date { color: #666; text-align: left; margin-top: 30px; padding-top: 10px; border-top: 1px solid #ddd; }
+                        .file-list { margin-top: 10px; }
+                        .file-item { padding: 8px; background: white; border: 1px solid #ddd; margin-bottom: 5px; border-radius: 4px; }
+                        @media print {
+                            body { font-size: 12pt; }
+                            .no-print { display: none; }
+                            h1 { font-size: 18pt; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <h1>${record.recordTitle}</h1>
+            `;
+            
+            // عرض جميع الحقول
+            for (const key in record) {
+                if (key !== 'recordTitle' && key !== 'recordId' && key !== 'savedAt' && 
+                    key !== 'savedTimestamp' && key !== 'fieldsInfo' && key !== 'uploadedFiles' &&
+                    fieldsInfo[key]) {
+                    
+                    const value = record[key] || 'لم يتم تعبئة هذا الحقل';
+                    printContent += `
+                        <div class="field">
+                            <div class="label">${fieldsInfo[key]}:</div>
+                            <div class="value">${value.toString().replace(/\n/g, '<br>')}</div>
+                        </div>
+                    `;
+                }
+            }
+            
+            // عرض الملفات المرفوعة
+            if (record.uploadedFiles && record.uploadedFiles.length > 0) {
+                printContent += `
+                    <div class="field">
+                        <div class="label">الملفات المرفوعة:</div>
+                        <div class="value">
+                            <div class="file-list">
+                `;
+                
+                record.uploadedFiles.forEach((file, idx) => {
+                    printContent += `
+                        <div class="file-item">${file.name}</div>
+                    `;
+                });
+                
+                printContent += `
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            printContent += `
+                    <div class="date">
+                        تاريخ الحفظ: ${record.savedAt}<br>
+                        تاريخ الطباعة: ${new Date().toLocaleString('ar-IQ')}
+                    </div>
+                    <button class="no-print" onclick="window.print()" style="
+                        background: #2c5aa0; 
+                        color: white; 
+                        border: none; 
+                        padding: 12px 24px; 
+                        border-radius: 5px; 
+                        margin-top: 20px; 
+                        cursor: pointer;
+                        font-size: 14pt;
+                    ">
+                        <i class="fas fa-print" style="margin-left: 8px;"></i>
+                        طباعة السجل
+                    </button>
+                </body>
+                </html>
+            `;
+            
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(printContent);
+            printWindow.document.close();
+            
+            // الانتظار قليلاً ثم فتح نافذة الطباعة
+            setTimeout(() => {
+                printWindow.print();
+            }, 1000);
+        }
+
+        // إغلاق نافذة العرض
+        function closeViewModal() {
+            const modal = document.getElementById('view-modal');
+            if (modal) {
+                document.body.removeChild(modal);
+            }
+        }
+
+        // حذف السجل
+        function deleteRecord(timestamp) {
+            if (confirm('هل تريد حذف هذا السجل؟ لا يمكن التراجع عن هذا الإجراء.')) {
+                let savedRecords = JSON.parse(localStorage.getItem('savedRecords') || '[]');
+                savedRecords = savedRecords.filter(record => record.savedTimestamp !== timestamp);
+                localStorage.setItem('savedRecords', JSON.stringify(savedRecords));
+                loadSavedRecordsList();
+                updateSavedRecordsCount();
+                renderRecordsMenu();
+                showMessage('تم حذف السجل بنجاح', 'success');
+            }
+        }
+
+        // إعداد إخفاء الهيدر والفوتر عند التمرير
+        function setupScrollHide() {
+            const container = document.getElementById('mainContainer');
+            
+            container.addEventListener('scroll', function() {
+                if (isFormOpen && container.scrollTop > 50) {
+                    document.getElementById('mainHeader').classList.add('hidden');
+                    document.getElementById('mainFooter').classList.add('hidden');
+                } else if (isFormOpen) {
+                    document.getElementById('mainHeader').classList.remove('hidden');
+                    document.getElementById('mainFooter').classList.remove('hidden');
+                }
+            });
+        }
+
+        // عرض رسالة
+        function showMessage(message, type = 'info') {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            messageDiv.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'warning' ? 'exclamation-triangle' : type === 'error' ? 'times-circle' : 'info-circle'}"></i>
+                <span>${message}</span>
+            `;
+            
+            document.body.appendChild(messageDiv);
+            
+            setTimeout(() => {
+                messageDiv.style.animation = 'slideUp 0.3s ease';
+                setTimeout(() => {
+                    if (document.body.contains(messageDiv)) {
+                        document.body.removeChild(messageDiv);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // دوال الذكاء الاصطناعي
+        function toggleAIPanel() {
+            const panel = document.getElementById('aiPanel');
+            panel.classList.toggle('active');
+            
+            // إذا تم فتح اللوحة، ضع التركيز على حقل السؤال
+            if (panel.classList.contains('active')) {
+                setTimeout(() => {
+                    document.getElementById('aiQuestion').focus();
+                }, 300);
+            }
+        }
+
+        function loadPredefinedQuestion(num) {
+            const questionElement = document.querySelector(`.ai-question:nth-child(${num + 2})`);
+            const questionText = questionElement.querySelector('strong').textContent;
+            document.getElementById('aiQuestion').value = questionText;
+            askAI();
+        }
+
+        function askAI() {
+            const question = document.getElementById('aiQuestion').value.trim();
+            if (!question) {
+                showMessage('يرجى كتابة سؤال', 'warning');
+                return;
+            }
+            
+            // إظهار مؤشر التحميل
+            const responseDiv = document.getElementById('aiResponse');
+            const answerDiv = document.getElementById('aiAnswer');
+            answerDiv.innerHTML = '<p><i class="fas fa-spinner fa-spin"></i> جاري البحث عن الإجابة...</p>';
+            responseDiv.style.display = 'block';
+            
+            // البحث عن إجابة من المعرفة المخزنة (تعمل بدون إنترنت)
+            setTimeout(() => {
+                let answer = '<p><strong>إجابة مساعد المرشد التربوي:</strong></p>';
+                
+                // البحث عن الكلمات المفتاحية في السؤال
+                const keywords = Object.keys(aiKnowledge);
+                let found = false;
+                
+                for (const keyword of keywords) {
+                    if (question.includes(keyword)) {
+                        answer += '<p>بناءً على سؤالك حول "' + keyword + '"، إليك الإرشادات الموصى بها:</p>';
+                        aiKnowledge[keyword].forEach((item, index) => {
+                            answer += '<p>' + item + '</p>';
+                        });
+                        found = true;
+                        break;
+                    }
+                }
+                
+                // إذا لم يتم العثور على إجابة محددة
+                if (!found) {
+                    answer += '<p>شكراً لسؤالك. بناءً على خبرتي في الإرشاد التربوي، إليك بعض النصائح العامة:</p>';
+                    answer += '<p>1. استمع جيداً للطالب لفهم مشكلته الحقيقية</p>';
+                    answer += '<p>2. تواصل مع ولي الأمر للتعاون في حل المشكلة</p>';
+                    answer += '<p>3. استخدم أساليب الإرشاد المناسبة للحالة</p>';
+                    answer += '<p>4. تابع التطور بشكل دوري</p>';
+                    answer += '<p>5. سجل الملاحظات والمتابعات بدقة</p>';
+                    answer += '<p>6. استشر زملاءك أو المختصين عند الحاجة</p>';
+                }
+                
+                answer += '<p style="margin-top: 15px; color: #666; font-size: 0.9rem;"><i class="fas fa-lightbulb"></i> يمكنك دائماً استشارة زملائك أو المختصين للحالات المعقدة.</p>';
+                
+                answerDiv.innerHTML = answer;
+                
+                // تمرير للجزء العلوي من الإجابة
+                answerDiv.scrollIntoView({ behavior: 'smooth' });
+                
+            }, 1000);
+        }
+
+        // === الكاميرا المحسنة ===
+        function openCamera(recordId) {
+            currentCameraRecord = recordId;
+            
+            // طريقة بديلة للكاميرا تعمل على معظم الهواتف
+            showCameraOptions(recordId);
+        }
+
+        function showCameraOptions(recordId) {
+            const optionsDiv = document.createElement('div');
+            optionsDiv.id = 'camera-options';
+            optionsDiv.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0,0,0,0.95);
+                z-index: 1000;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                padding: 20px;
+            `;
+            
+            optionsDiv.innerHTML = `
+                <h2 style="color: white; margin-bottom: 30px; text-align: center;">اختر طريقة إضافة الصورة</h2>
+                <div style="display: flex; flex-direction: column; gap: 15px; width: 100%; max-width: 400px;">
+                    <button class="btn btn-success" onclick="startCamera('${recordId}')" style="width: 100%;">
+                        <i class="fas fa-camera btn-icon"></i> استخدام كاميرا الهاتف
+                    </button>
+                    <button class="btn btn-primary" onclick="uploadImage('${recordId}')" style="width: 100%;">
+                        <i class="fas fa-upload btn-icon"></i> رفع صورة من الجهاز
+                    </button>
+                    <button class="btn btn-secondary" onclick="closeCameraOptions()" style="width: 100%;">
+                        <i class="fas fa-times btn-icon"></i> إلغاء
+                    </button>
+                </div>
+                <div style="margin-top: 30px; color: #aaa; text-align: center; font-size: 0.9rem;">
+                    <p><i class="fas fa-info-circle"></i> إذا لم تعمل الكاميرا، استخدم خيار رفع الصورة</p>
+                </div>
+            `;
+            
+            document.body.appendChild(optionsDiv);
+        }
+
+        function closeCameraOptions() {
+            const options = document.getElementById('camera-options');
+            if (options) {
+                document.body.removeChild(options);
+            }
+            currentCameraRecord = null;
+        }
+
+        // بدء الكاميرا مع معالجة الأخطاء
+        function startCamera(recordId) {
+            closeCameraOptions();
+            currentCameraRecord = recordId;
+            
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showMessage('المتصفح لا يدعم الكاميرا مباشرة. استخدم خيار رفع الصورة.', 'warning');
+                uploadImage(recordId);
+                return;
+            }
+            
+            // طلب إذن الكاميرا
+            navigator.mediaDevices.getUserMedia({ 
+                video: { 
+                    facingMode: 'environment',
+                    width: { ideal: 1280 },
+                    height: { ideal: 720 }
+                } 
+            })
+            .then(stream => {
+                cameraStream = stream;
+                showCameraModal();
+            })
+            .catch(error => {
+                console.error('خطأ الكاميرا:', error);
+                
+                // محاولة استخدام كاميرا أمامية إذا فشلت الخلفية
+                navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        facingMode: 'user',
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    } 
+                })
+                .then(stream => {
+                    cameraStream = stream;
+                    showCameraModal();
+                })
+                .catch(error2 => {
+                    console.error('خطأ الكاميرا الثانية:', error2);
+                    showMessage('تعذر الوصول للكاميرا. استخدم خيار رفع الصورة.', 'error');
+                    uploadImage(recordId);
+                });
+            });
+        }
+
+        function showCameraModal() {
+            const modal = document.createElement('div');
+            modal.id = 'camera-modal';
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0,0,0,0.95);
+                z-index: 1000;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+            `;
+            
+            modal.innerHTML = `
+                <div style="width: 100%; max-width: 500px; padding: 20px;">
+                    <video id="camera-view" autoplay playsinline style="width: 100%; border-radius: 10px; transform: scaleX(-1);"></video>
+                    <div style="margin-top: 20px; display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                        <button class="btn btn-success" onclick="capturePhoto()">
+                            <i class="fas fa-camera btn-icon"></i> التقاط صورة
+                        </button>
+                        <button class="btn btn-warning" onclick="switchCamera()">
+                            <i class="fas fa-sync-alt btn-icon"></i> تبديل الكاميرا
+                        </button>
+                        <button class="btn btn-secondary" onclick="closeCamera()">
+                            <i class="fas fa-times btn-icon"></i> إلغاء
+                        </button>
+                    </div>
+                    <div style="color: white; text-align: center; margin-top: 15px; font-size: 0.9rem;">
+                        <i class="fas fa-lightbulb"></i> ضع الطالب في منتصف الإطار واضغط على التقاط
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            const video = document.getElementById('camera-view');
+            video.srcObject = cameraStream;
+        }
+
+        function switchCamera() {
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+            }
+            
+            // تبديل بين الكاميرا الأمامية والخلفية
+            const constraints = {
+                video: {
+                    facingMode: cameraStream ? 
+                        (cameraStream.getVideoTracks()[0].getSettings().facingMode === 'user' ? 'environment' : 'user') : 
+                        'environment'
+                }
+            };
+            
+            navigator.mediaDevices.getUserMedia(constraints)
+                .then(stream => {
+                    cameraStream = stream;
+                    const video = document.getElementById('camera-view');
+                    video.srcObject = stream;
+                })
+                .catch(error => {
+                    showMessage('تعذر تبديل الكاميرا', 'error');
+                });
+        }
+
+        function capturePhoto() {
+            const video = document.getElementById('camera-view');
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            
+            const ctx = canvas.getContext('2d');
+            
+            // قلب الصورة إذا كانت الكاميرا أمامية
+            if (cameraStream.getVideoTracks()[0].getSettings().facingMode === 'user') {
+                ctx.translate(canvas.width, 0);
+                ctx.scale(-1, 1);
+            }
+            
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            const imageDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            
+            const preview = document.getElementById(`${currentCameraRecord}_camera_preview`);
+            preview.innerHTML = `<img src="${imageDataUrl}" alt="صورة الطالب">`;
+            
+            // حفظ الصورة في uploadedFiles
+            if (!uploadedFiles[currentCameraRecord]) {
+                uploadedFiles[currentCameraRecord] = [];
+            }
+            
+            const fileData = {
+                name: `صورة_${new Date().toLocaleDateString('ar-IQ')}.jpg`,
+                size: imageDataUrl.length,
+                type: 'image/jpeg',
+                data: imageDataUrl,
+                uploadedAt: new Date().toLocaleString('ar-IQ')
+            };
+            
+            uploadedFiles[currentCameraRecord].push(fileData);
+            localStorage.setItem('uploadedFiles', JSON.stringify(uploadedFiles));
+            
+            closeCamera();
+            showMessage('تم التقاط الصورة بنجاح', 'success');
+        }
+
+        function closeCamera() {
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+                cameraStream = null;
+            }
+            
+            const modal = document.getElementById('camera-modal');
+            if (modal) {
+                document.body.removeChild(modal);
+            }
+            
+            currentCameraRecord = null;
+        }
+
+        // رفع صورة مع عرضها
+        function uploadImage(recordId) {
+            closeCameraOptions();
+            
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*,application/pdf,.doc,.docx,.txt';
+            
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    
+                    reader.onload = function(event) {
+                        const fileData = {
+                            name: file.name,
+                            size: file.size,
+                            type: file.type,
+                            data: event.target.result,
+                            uploadedAt: new Date().toLocaleString('ar-IQ')
+                        };
+                        
+                        // حفظ الملف
+                        if (!uploadedFiles[recordId]) {
+                            uploadedFiles[recordId] = [];
+                        }
+                        uploadedFiles[recordId].push(fileData);
+                        
+                        // حفظ في التخزين المحلي
+                        localStorage.setItem('uploadedFiles', JSON.stringify(uploadedFiles));
+                        
+                        // عرض الملف
+                        if (file.type.startsWith('image/')) {
+                            const preview = document.getElementById(`${recordId}_camera_preview`);
+                            preview.innerHTML = `<img src="${event.target.result}" alt="${file.name}">`;
+                        }
+                        
+                        // تحديث قائمة الملفات
+                        displayUploadedFiles(recordId);
+                        
+                        showMessage(`تم رفع الملف: ${file.name}`, 'success');
+                    };
+                    
+                    reader.readAsDataURL(file);
+                }
+            };
+            
+            input.click();
+        }
+
+        // رفع ملفات مع حفظها وعرضها
+        function uploadFile(fileType, recordId = null) {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.multiple = true;
+            input.accept = 'image/*,application/pdf,.doc,.docx,.txt';
+            
+            input.onchange = function(e) {
+                const files = Array.from(e.target.files);
+                
+                files.forEach(file => {
+                    const reader = new FileReader();
+                    
+                    reader.onload = function(event) {
+                        const fileData = {
+                            name: file.name,
+                            size: file.size,
+                            type: file.type,
+                            data: event.target.result,
+                            uploadedAt: new Date().toLocaleString('ar-IQ')
+                        };
+                        
+                        // حفظ الملف
+                        if (!uploadedFiles[fileType]) {
+                            uploadedFiles[fileType] = [];
+                        }
+                        uploadedFiles[fileType].push(fileData);
+                        
+                        // حفظ في التخزين المحلي
+                        localStorage.setItem('uploadedFiles', JSON.stringify(uploadedFiles));
+                        
+                        // عرض الملف
+                        displayUploadedFiles(fileType);
+                        
+                        showMessage(`تم رفع الملف: ${file.name}`, 'success');
+                    };
+                    
+                    reader.readAsDataURL(file);
+                });
+            };
+            
+            input.click();
+        }
+
+        // عرض الملفات المرفوعة
+        function displayUploadedFiles(fileType) {
+            const fileList = document.getElementById(`${fileType}_files`);
+            if (!fileList) return;
+            
+            fileList.innerHTML = '';
+            
+            if (uploadedFiles[fileType] && uploadedFiles[fileType].length > 0) {
+                uploadedFiles[fileType].forEach((fileData, index) => {
+                    const fileItem = document.createElement('div');
+                    fileItem.className = 'file-item';
+                    fileItem.onclick = () => openFile(fileData.data, fileData.type, fileData.name);
+                    
+                    // تحديد الأيقونة حسب نوع الملف
+                    let fileIcon = 'fa-file';
+                    if (fileData.type.startsWith('image/')) fileIcon = 'fa-image';
+                    else if (fileData.type === 'application/pdf') fileIcon = 'fa-file-pdf';
+                    else if (fileData.type.includes('word')) fileIcon = 'fa-file-word';
+                    else if (fileData.type.includes('text')) fileIcon = 'fa-file-alt';
+                    
+                    fileItem.innerHTML = `
+                        <div class="file-info">
+                            <i class="fas ${fileIcon} file-icon"></i>
+                            <div>
+                                <div class="file-name">${fileData.name}</div>
+                                <div style="color: #666; font-size: 0.8rem;">${formatFileSize(fileData.size)} - ${fileData.uploadedAt}</div>
+                            </div>
+                        </div>
+                        <button class="btn btn-sm btn-secondary" onclick="event.stopPropagation(); removeFile('${fileType}', ${index})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    `;
+                    
+                    fileList.appendChild(fileItem);
+                });
+            } else {
+                fileList.innerHTML = '<div style="text-align: center; color: #666; padding: 10px;">لا توجد ملفات مرفوعة</div>';
+            }
+        }
+
+        // إزالة ملف
+        function removeFile(fileType, index) {
+            if (confirm('هل تريد حذف هذا الملف؟')) {
+                uploadedFiles[fileType].splice(index, 1);
+                localStorage.setItem('uploadedFiles', JSON.stringify(uploadedFiles));
+                displayUploadedFiles(fileType);
+                showMessage('تم حذف الملف', 'success');
+            }
+        }
+
+        // تحميل الملفات المرفوعة
+        function loadUploadedFiles() {
+            const savedFiles = localStorage.getItem('uploadedFiles');
+            if (savedFiles) {
+                try {
+                    uploadedFiles = JSON.parse(savedFiles);
+                    
+                    // عرض الملفات المرفوعة
+                    for (const fileType in uploadedFiles) {
+                        const fileList = document.getElementById(`${fileType}_files`);
+                        if (fileList) {
+                            displayUploadedFiles(fileType);
+                        }
+                    }
+                } catch (error) {
+                    console.error('خطأ في تحميل الملفات:', error);
+                    uploadedFiles = {
+                        'quarter_report': [],
+                        'annual_research': [],
+                        'other_reports': [],
+                        'plan': [],
+                        'excellence': [],
+                        'health': [],
+                        'parent_loss': []
+                    };
+                }
+            }
+        }
+
+        // تنسيق حجم الملف
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 بايت';
+            const k = 1024;
+            const sizes = ['بايت', 'كيلوبايت', 'ميجابايت', 'جيجابايت'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // دالة لإضافة تواريخ متعددة
+        function addDate(recordId) {
+            const dateList = document.getElementById(`${recordId}_dates_list`);
+            if (!dateList) return;
+            
+            const dateId = Date.now();
+            
+            const dateItem = document.createElement('div');
+            dateItem.className = 'date-item';
+            dateItem.innerHTML = `
+                <input type="date" id="${recordId}_date_${dateId}" style="flex: 1;">
+                <button class="btn btn-sm btn-secondary" onclick="this.parentElement.remove()">
+                    <i class="fas fa-trash"></i>
+                </button>
+            `;
+            
+            dateList.appendChild(dateItem);
+        }
+
+        // === دوال إنشاء النماذج ===
+        
+        // 1. سجل الحالة - كامل الفقرات
+        function createCaseForm() {
+            return `
+                <div class="form-section">
+                    <h3 class="section-title">معلومات عن الهوية</h3>
+                    <div class="form-group">
+                        <label>1- رمز الطالب:</label>
+                        <input type="text" id="case_student_code" placeholder="أدخل رمز الطالب">
+                    </div>
+                    <div class="form-group">
+                        <label>2- تاريخ الوالدة:</label>
+                        <input type="date" id="case_birth_date">
+                    </div>
+                    <div class="form-group">
+                        <label>3- رمز ولي الأمر:</label>
+                        <input type="text" id="case_parent_code" placeholder="أدخل رمز ولي الأمر">
+                    </div>
+                    <div class="form-group">
+                        <label>4- المهنة:</label>
+                        <input type="text" id="case_job" placeholder="أدخل المهنة">
+                    </div>
+                    <div class="form-group">
+                        <label>5- عدد افراد الأسرة:</label>
+                        <input type="number" id="case_family_members" placeholder="أدخل عدد أفراد الأسرة">
+                    </div>
+                    <div class="form-group">
+                        <label>6- عدد الاخوة:</label>
+                        <input type="number" id="case_siblings" placeholder="أدخل عدد الأخوة">
+                    </div>
+                    <div class="form-group">
+                        <label>7- ترتيب بين أخوته:</label>
+                        <input type="text" id="case_sibling_order" placeholder="أدخل ترتيب الطالب بين أخوته">
+                    </div>
+                    <div class="form-group">
+                        <label>8- يعيش الطالب مع:</label>
+                        <select id="case_living_with">
+                            <option value="">اختر الحالة</option>
+                            <option value="الوالدين">الوالدين</option>
+                            <option value="الوالد">الوالد</option>
+                            <option value="الوالدة">الوالدة</option>
+                            <option value="اخرى">أخرى</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3 class="section-title">معلومات الحالة</h3>
+                    <div class="form-group">
+                        <label>9- مصدر الحالة:</label>
+                        <input type="text" id="case_source" placeholder="أدخل مصدر الحالة">
+                    </div>
+                    <div class="form-group">
+                        <label>10- تاريخ تسجيل الحالة:</label>
+                        <input type="date" id="case_registration_date">
+                    </div>
+                    <div class="form-group">
+                        <label>11- نوع الحالة:</label>
+                        <input type="text" id="case_type" placeholder="أدخل نوع الحالة">
+                    </div>
+                    <div class="form-group">
+                        <label>12- تاريخ المرة الأولى:</label>
+                        <input type="date" id="case_first_review">
+                    </div>
+                    <div class="form-group">
+                        <label>13- تاريخ المرة الثانية:</label>
+                        <input type="date" id="case_second_review">
+                    </div>
+                    <div class="form-group">
+                        <label>14- تاريخ المرة الثالثة:</label>
+                        <input type="date" id="case_third_review">
+                    </div>
+                    <div class="form-group">
+                        <label>15- تاريخ المرة الرابعة:</label>
+                        <input type="date" id="case_fourth_review">
+                    </div>
+                    <div class="form-group">
+                        <label>16- تاريخ الحالة الأولى:</label>
+                        <input type="date" id="case_first_case_date">
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3 class="section-title">معلومات العلاج والمتابعة</h3>
+                    <div class="form-group">
+                        <label>17- موجز عن الحالة:</label>
+                        <textarea id="case_summary" rows="4" placeholder="أدخل موجز عن الحالة"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>18- الهدف العلاجي:</label>
+                        <textarea id="case_goal" rows="3" placeholder="أدخل الهدف العلاجي"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>19- الإجراءات الارشادية:</label>
+                        <textarea id="case_actions" rows="4" placeholder="أدخل الإجراءات الارشادية"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>20- ملاحظات المتابعة:</label>
+                        <textarea id="case_notes" rows="3" placeholder="أدخل الملاحظات المتابعة"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>21- تاريخ انتهاء الحالة:</label>
+                        <input type="date" id="case_end_date">
+                    </div>
+                    <div class="form-group">
+                        <label>22- عدد الجلسات:</label>
+                        <input type="number" id="case_sessions" placeholder="أدخل عدد الجلسات">
+                    </div>
+                </div>
+            `;
+        }
+
+        // 2. سجل مفتاح الحالة - كامل الفقرات
+        function createCaseKeyForm() {
+            return `
+                <div class="form-section">
+                    <h3 class="section-title">سجل مفتاح الحالة</h3>
+                    <div class="form-group">
+                        <label>1- الرمز:</label>
+                        <input type="text" id="case_key_code" placeholder="أدخل الرمز">
+                    </div>
+                    <div class="form-group">
+                        <label>2- اسم الطالب:</label>
+                        <input type="text" id="case_key_name" placeholder="أدخل اسم الطالب">
+                    </div>
+                    <div class="form-group">
+                        <label>3- الصف والشعبة:</label>
+                        <input type="text" id="case_key_class" placeholder="أدخل الصف والشعبة">
+                    </div>
+                    <div class="form-group">
+                        <label>4- نوع الحالة:</label>
+                        <input type="text" id="case_key_type" placeholder="أدخل نوع الحالة">
+                    </div>
+                    <div class="form-group">
+                        <label>5- تاريخ المراجعة:</label>
+                        <input type="date" id="case_key_review_date">
+                    </div>
+                    <div class="form-group">
+                        <label>6- الملاحظات:</label>
+                        <textarea id="case_key_notes" rows="3" placeholder="أدخل الملاحظات"></textarea>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 3. سجل المتفوقين والموهوبين - كامل الفقرات
+        function createExcellenceForm() {
+            return `
+                <div class="form-section">
+                    <h3 class="section-title">سجل المتفوقين والموهوبين</h3>
+                    <div class="form-group">
+                        <label>1- اسم الطالب:</label>
+                        <input type="text" id="excellence_name" placeholder="أدخل اسم الطالب">
+                    </div>
+                    <div class="form-group">
+                        <label>2- الصف والشعبة:</label>
+                        <input type="text" id="excellence_class" placeholder="أدخل الصف والشعبة">
+                    </div>
+                    <div class="form-group">
+                        <label>3- العنوان:</label>
+                        <input type="text" id="excellence_address" placeholder="أدخل العنوان">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>4- صورة الطالب:</label>
+                        <div class="camera-section">
+                            <div class="camera-preview" id="excellence_camera_preview">
+                                <i class="fas fa-camera camera-icon"></i>
+                            </div>
+                            <div class="camera-actions">
+                                <button class="btn btn-primary" onclick="openCamera('excellence')">
+                                    <i class="fas fa-camera btn-icon"></i> إضافة صورة
+                                </button>
+                                <button class="btn btn-secondary" onclick="uploadFile('excellence', 'excellence')">
+                                    <i class="fas fa-upload btn-icon"></i> رفع ملفات
+                                </button>
+                            </div>
+                            <div class="uploaded-files" id="excellence_files"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>5- نوع التفوق او الموهبة:</label>
+                        <textarea id="excellence_type" rows="3" placeholder="أدخل نوع التفوق أو الموهبة"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>6- الخدمات المقدمة:</label>
+                        <textarea id="excellence_services" rows="3" placeholder="أدخل الخدمات المقدمة"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>7- التوجيه المهني:</label>
+                        <textarea id="excellence_guidance" rows="3" placeholder="أدخل التوجيه المهني"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>8- المشكلات:</label>
+                        <textarea id="excellence_problems" rows="3" placeholder="أدخل المشكلات"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>9- السلوك التوافقي:</label>
+                        <textarea id="excellence_behavior" rows="3" placeholder="أدخل السلوك التوافقي"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>10- الإجراءات:</label>
+                        <textarea id="excellence_actions" rows="3" placeholder="أدخل الإجراءات"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>11- التقويم والمتابعة:</label>
+                        <textarea id="excellence_evaluation" rows="3" placeholder="أدخل التقويم والمتابعة"></textarea>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 4. سجل الطلبة المتأخرين دراسيا - كامل الفقرات
+        function createLateStudentsForm() {
+            return `
+                <div class="form-section">
+                    <h3 class="section-title">سجل الطلبة المتأخرين دراسيا</h3>
+                    <div class="form-group">
+                        <label>1- اسم الطالب:</label>
+                        <input type="text" id="late_name" placeholder="أدخل اسم الطالب">
+                    </div>
+                    <div class="form-group">
+                        <label>2- الصف والشعبة:</label>
+                        <input type="text" id="late_class" placeholder="أدخل الصف والشعبة">
+                    </div>
+                    <div class="form-group">
+                        <label>3- نوع التأخر:</label>
+                        <input type="text" id="late_type" placeholder="أدخل نوع التأخر">
+                    </div>
+                    <div class="form-group">
+                        <label>4- سبب التأخر:</label>
+                        <textarea id="late_reason" rows="3" placeholder="أدخل سبب التأخر"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>5- الإجراءات:</label>
+                        <textarea id="late_actions" rows="3" placeholder="أدخل الإجراءات"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>6- التقويم والمتابعة:</label>
+                        <textarea id="late_evaluation" rows="3" placeholder="أدخل التقويم والمتابعة"></textarea>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 5. سجل الطلبة الغائبين - كامل الفقرات
+        function createAbsentStudentsForm() {
+            return `
+                <div class="form-section">
+                    <h3 class="section-title">سجل الطلبة الغائبين</h3>
+                    <div class="form-group">
+                        <label>1- اسم الطالب:</label>
+                        <input type="text" id="absent_name" placeholder="أدخل اسم الطالب">
+                    </div>
+                    <div class="form-group">
+                        <label>2- الصف والشعبة:</label>
+                        <input type="text" id="absent_class" placeholder="أدخل الصف والشعبة">
+                    </div>
+                    <div class="form-group">
+                        <label>3- نوع الغياب:</label>
+                        <input type="text" id="absent_type" placeholder="أدخل نوع الغياب">
+                    </div>
+                    <div class="form-group">
+                        <label>4- سبب الغياب:</label>
+                        <textarea id="absent_reason" rows="3" placeholder="أدخل سبب الغياب"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>5- الإجراءات:</label>
+                        <textarea id="absent_actions" rows="3" placeholder="أدخل الإجراءات"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>6- التقويم والمتابعة:</label>
+                        <textarea id="absent_evaluation" rows="3" placeholder="أدخل التقويم والمتابعة"></textarea>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 6. سجل الحالة الصحية - كامل الفقرات
+        function createHealthForm() {
+            return `
+                <div class="form-section">
+                    <h3 class="section-title">سجل الحالة الصحية</h3>
+                    <div class="form-group">
+                        <label>1- اسم الطالب:</label>
+                        <input type="text" id="health_name" placeholder="أدخل اسم الطالب">
+                    </div>
+                    <div class="form-group">
+                        <label>2- الصف والشعبة:</label>
+                        <input type="text" id="health_class" placeholder="أدخل الصف والشعبة">
+                    </div>
+                    <div class="form-group">
+                        <label>3- العنوان:</label>
+                        <input type="text" id="health_address" placeholder="أدخل العنوان">
+                    </div>
+                    <div class="form-group">
+                        <label>4- الهاتف:</label>
+                        <input type="tel" id="health_phone" placeholder="أدخل الهاتف">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>5- صورة الطالب:</label>
+                        <div class="camera-section">
+                            <div class="camera-preview" id="health_camera_preview">
+                                <i class="fas fa-camera camera-icon"></i>
+                            </div>
+                            <div class="camera-actions">
+                                <button class="btn btn-primary" onclick="openCamera('health')">
+                                    <i class="fas fa-camera btn-icon"></i> إضافة صورة
+                                </button>
+                                <button class="btn btn-secondary" onclick="uploadFile('health', 'health')">
+                                    <i class="fas fa-upload btn-icon"></i> رفع ملفات
+                                </button>
+                            </div>
+                            <div class="uploaded-files" id="health_files"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>6- نوع المرض:</label>
+                        <input type="text" id="health_disease_type" placeholder="أدخل نوع المرض">
+                    </div>
+                    <div class="form-group">
+                        <label>7- تأثير المرض على الطالب:</label>
+                        <textarea id="health_effect" rows="3" placeholder="أدخل تأثير المرض على الطالب"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>8- الإجراءات:</label>
+                        <textarea id="health_actions" rows="3" placeholder="أدخل الإجراءات"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>9- التقويم والمتابعة:</label>
+                        <textarea id="health_evaluation" rows="3" placeholder="أدخل التقويم والمتابعة"></textarea>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 7. سجل فاقدي أحد الوالدين - كامل الفقرات
+        function createParentLossForm() {
+            return `
+                <div class="form-section">
+                    <h3 class="section-title">سجل فاقدي أحد الوالدين أو كليهما</h3>
+                    <div class="form-group">
+                        <label>1- اسم الطالب:</label>
+                        <input type="text" id="parent_loss_name" placeholder="أدخل اسم الطالب">
+                    </div>
+                    <div class="form-group">
+                        <label>2- الصف والشعبة:</label>
+                        <input type="text" id="parent_loss_class" placeholder="أدخل الصف والشعبة">
+                    </div>
+                    <div class="form-group">
+                        <label>3- العنوان:</label>
+                        <input type="text" id="parent_loss_address" placeholder="أدخل العنوان">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>4- صورة الطالب:</label>
+                        <div class="camera-section">
+                            <div class="camera-preview" id="parent_loss_camera_preview">
+                                <i class="fas fa-camera camera-icon"></i>
+                            </div>
+                            <div class="camera-actions">
+                                <button class="btn btn-primary" onclick="openCamera('parent_loss')">
+                                    <i class="fas fa-camera btn-icon"></i> إضافة صورة
+                                </button>
+                                <button class="btn btn-secondary" onclick="uploadFile('parent_loss', 'parent_loss')">
+                                    <i class="fas fa-upload btn-icon"></i> رفع ملفات
+                                </button>
+                            </div>
+                            <div class="uploaded-files" id="parent_loss_files"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>5- نوع الفقدان:</label>
+                        <input type="text" id="parent_loss_type" placeholder="أدخل نوع الفقدان">
+                    </div>
+                    <div class="form-group">
+                        <label>6- يعيش الطالب مع:</label>
+                        <input type="text" id="parent_loss_living_with" placeholder="أدخل مع من يعيش الطالب">
+                    </div>
+                    <div class="form-group">
+                        <label>7- ولي أمر الطالب:</label>
+                        <input type="text" id="parent_loss_guardian" placeholder="أدخل ولي أمر الطالب">
+                    </div>
+                    <div class="form-group">
+                        <label>8- المستوى العلمي قبل الفقدان:</label>
+                        <textarea id="parent_loss_before_level" rows="2" placeholder="أدخل المستوى العلمي قبل الفقدان"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>9- المستوى العلمي بعد الفقدان:</label>
+                        <textarea id="parent_loss_after_level" rows="2" placeholder="أدخل المستوى العلمي بعد الفقدان"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>10- سلوك الطالب ومواظبته:</label>
+                        <textarea id="parent_loss_behavior" rows="3" placeholder="أدخل سلوك الطالب ومواظبته"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>11- الإجراءات:</label>
+                        <textarea id="parent_loss_actions" rows="3" placeholder="أدخل الإجراءات"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>12- التقويم والمتابعة:</label>
+                        <textarea id="parent_loss_evaluation" rows="3" placeholder="أدخل التقويم والمتابعة"></textarea>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 8. سجل الإرشاد الفردي والجمعي - كامل الفقرات
+        function createGuidanceForm() {
+            return `
+                <div class="form-section">
+                    <h3 class="section-title">سجل الإرشاد الفردي والجمعي</h3>
+                    <div class="form-group">
+                        <label>1- عنوان الجلسة:</label>
+                        <input type="text" id="guidance_title" placeholder="أدخل عنوان الجلسة">
+                    </div>
+                    <div class="form-group">
+                        <label>2- الهدف العام:</label>
+                        <textarea id="guidance_general_goal" rows="2" placeholder="أدخل الهدف العام"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>3- الأهداف الخاصة:</label>
+                        <textarea id="guidance_specific_goals" rows="3" placeholder="أدخل الأهداف الخاصة (يمكن كتابة أكثر من سطر)"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>4- النشاطات والاستراتيجيات:</label>
+                        <textarea id="guidance_activities" rows="3" placeholder="أدخل النشاطات والاستراتيجيات"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>5- المستفيد من الجلسة:</label>
+                        <textarea id="guidance_beneficiary" rows="2" placeholder="أدخل المستفيد من الجلسة"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>6- التقويم والمتابعة:</label>
+                        <textarea id="guidance_evaluation" rows="3" placeholder="أدخل التقويم والمتابعة"></textarea>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 9. سجل الخطة السنوية - كامل الفقرات
+        function createAnnualPlanForm() {
+            return `
+                <div class="form-section">
+                    <h3 class="section-title">سجل الخطة السنوية</h3>
+                    <div class="form-group">
+                        <label>1- شهر أيلول:</label>
+                        <textarea id="annual_september" rows="2" placeholder="أدخل خطة شهر أيلول"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>2- شهر تشرين الأول:</label>
+                        <textarea id="annual_october" rows="2" placeholder="أدخل خطة شهر تشرين الأول"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>3- شهر تشرين الثاني:</label>
+                        <textarea id="annual_november" rows="2" placeholder="أدخل خطة شهر تشرين الثاني"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>4- شهر كانون الأول:</label>
+                        <textarea id="annual_december" rows="2" placeholder="أدخل خطة شهر كانون الأول"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>5- شهر كانون الثاني:</label>
+                        <textarea id="annual_january" rows="2" placeholder="أدخل خطة شهر كانون الثاني"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>6- شهر شباط:</label>
+                        <textarea id="annual_february" rows="2" placeholder="أدخل خطة شهر شباط"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>7- شهر آذار:</label>
+                        <textarea id="annual_march" rows="2" placeholder="أدخل خطة شهر آذار"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>8- شهر نيسان:</label>
+                        <textarea id="annual_april" rows="2" placeholder="أدخل خطة شهر نيسان"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>9- شهر أيار:</label>
+                        <textarea id="annual_may" rows="2" placeholder="أدخل خطة شهر أيار"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>10- إضافة خطة أو ملفات:</label>
+                        <div class="camera-section">
+                            <button class="btn btn-primary" onclick="uploadFile('plan', 'annual-plan')">
+                                <i class="fas fa-upload btn-icon"></i> رفع ملف أو صورة للخطة
+                            </button>
+                            <div class="uploaded-files" id="plan_files"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 10. الخطة اليومية - كامل الفقرات
+        function createDailyPlanForm() {
+            return `
+                <div class="form-section">
+                    <h3 class="section-title">الخطة اليومية</h3>
+                    <div class="form-group">
+                        <label>1- اليوم:</label>
+                        <input type="text" id="daily_plan_day" placeholder="أدخل اليوم">
+                    </div>
+                    <div class="form-group">
+                        <label>2- التاريخ:</label>
+                        <input type="date" id="daily_plan_date">
+                    </div>
+                    <div class="form-group">
+                        <label>3- النشاط او الموضوع:</label>
+                        <textarea id="daily_plan_activity" rows="2" placeholder="أدخل النشاط او الموضوع"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>4- الهدف:</label>
+                        <textarea id="daily_plan_goal" rows="2" placeholder="أدخل الهدف"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>5- الإجراءات:</label>
+                        <textarea id="daily_plan_actions" rows="2" placeholder="أدخل الإجراءات"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>6- الوقت:</label>
+                        <textarea id="daily_plan_time" rows="2" placeholder="أدخل الوقت المخصص (يمكن كتابة أكثر من سطر)"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>7- المسؤول عن التنفيذ:</label>
+                        <textarea id="daily_plan_responsible" rows="2" placeholder="أدخل اسم المسؤول (يمكن كتابة أكثر من سطر)"></textarea>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 11. سجل النشاط اليومي - كامل الفقرات
+        function createDailyActivityForm() {
+            return `
+                <div class="form-section">
+                    <h3 class="section-title">سجل النشاط اليومي</h3>
+                    <div class="form-group">
+                        <label>1- اليوم:</label>
+                        <input type="text" id="daily_activity_day" placeholder="أدخل اليوم">
+                    </div>
+                    <div class="form-group">
+                        <label>2- التاريخ:</label>
+                        <input type="date" id="daily_activity_date">
+                    </div>
+                    <div class="form-group">
+                        <label>3- النشاط او الموضوع:</label>
+                        <textarea id="daily_activity_activity" rows="2" placeholder="أدخل النشاط او الموضوع"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>4- الإجراءات:</label>
+                        <textarea id="daily_activity_actions" rows="2" placeholder="أدخل الإجراءات"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>5- الوقت:</label>
+                        <textarea id="daily_activity_time" rows="2" placeholder="أدخل الوقت المخصص (يمكن كتابة أكثر من سطر)"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>6- المسؤول عن التنفيذ:</label>
+                        <textarea id="daily_activity_responsible" rows="2" placeholder="أدخل اسم المسؤول (يمكن كتابة أكثر من سطر)"></textarea>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 12. سجل الفعاليات مع عرض الملفات - كامل الفقرات
+        function createActivitiesForm() {
+            return `
+                <div class="form-section">
+                    <h3 class="section-title">سجل الفعاليات</h3>
+                    
+                    <div class="form-group">
+                        <label>1- التقرير الفصلي:</label>
+                        <div class="camera-section">
+                            <button class="btn btn-primary" onclick="uploadFile('quarter_report', 'activities')">
+                                <i class="fas fa-upload btn-icon"></i> رفع ملف التقرير الفصلي
+                            </button>
+                            <div class="uploaded-files" id="quarter_report_files"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>2- البحث السنوي:</label>
+                        <div class="camera-section">
+                            <button class="btn btn-primary" onclick="uploadFile('annual_research', 'activities')">
+                                <i class="fas fa-upload btn-icon"></i> رفع ملف البحث السنوي
+                            </button>
+                            <div class="uploaded-files" id="annual_research_files"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>3- تقارير أخرى:</label>
+                        <div class="camera-section">
+                            <button class="btn btn-primary" onclick="uploadFile('other_reports', 'activities')">
+                                <i class="fas fa-upload btn-icon"></i> رفع ملفات تقارير أخرى
+                            </button>
+                            <div class="uploaded-files" id="other_reports_files"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // === صفحة الإحصائيات ===
+        function createStatisticsPage() {
+            const content = document.getElementById('statistics-content');
+            content.innerHTML = `
+                <div class="form-container">
+                    <h3 class="section-title">إحصائيات المقابلات</h3>
+                    
+                    <div class="statistics-section">
+                        <h4>1- أولياء أمور</h4>
+                        <div class="statistics-grid">
+                            ${createStatItem('تحصيلية', 'parentsAcademic')}
+                            ${createStatItem('عائلية', 'parentsFamily')}
+                            ${createStatItem('عاطفية', 'parentsEmotional')}
+                            ${createStatItem('صحية', 'parentsHealth')}
+                            ${createStatItem('سلوكية', 'parentsBehavioral')}
+                            ${createStatItem('الغياب', 'parentsAbsence')}
+                            ${createStatItem('اقتصادية', 'parentsEconomic')}
+                            ${createStatItem('العلاقات الأخرى', 'parentsOtherRelations')}
+                            ${createStatItem('العلاقات مع المعلمين', 'parentsTeacherRelations')}
+                        </div>
+                    </div>
+                    
+                    <div class="statistics-section">
+                        <h4>2- المقابلة مع الطلبة</h4>
+                        <div class="statistics-grid">
+                            ${createStatItem('تأخر دراسي', 'studentsLate')}
+                            ${createStatItem('غياب', 'studentsAbsence')}
+                            ${createStatItem('نفسية', 'studentsPsychological')}
+                            ${createStatItem('عائلية', 'studentsFamily')}
+                            ${createStatItem('اقتصادية', 'studentsEconomic')}
+                            ${createStatItem('متفوقون وموهوبون', 'studentsExcellence')}
+                            ${createStatItem('علاقات الطالب بالمدرسة', 'studentsSchoolRelations')}
+                            ${createStatItem('حالات صحية', 'studentsHealth')}
+                            ${createStatItem('أخرى', 'studentsOther')}
+                        </div>
+                    </div>
+                    
+                    <div class="statistics-section">
+                        <h4>3- الإحصائيات الكلية</h4>
+                        <div class="statistics-grid">
+                            ${createStatItem('إجمالي المقابلات', 'totalMeetings')}
+                            ${createStatItem('مقابلات أولياء الأمور', 'totalParentMeetings')}
+                            ${createStatItem('مقابلات الطلبة', 'totalStudentMeetings')}
+                            ${createStatItem('مقابلات معلمين', 'totalTeacherMeetings')}
+                            ${createStatItem('حالات تمت معالجتها', 'totalCasesSolved')}
+                            ${createStatItem('حالات قيد المتابعة', 'totalCasesInProgress')}
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button class="btn btn-primary" onclick="saveStatistics()">
+                            <i class="fas fa-save btn-icon"></i> حفظ الإحصائيات
+                        </button>
+                        <button class="btn btn-secondary" onclick="resetStatistics()">
+                            <i class="fas fa-redo btn-icon"></i> إعادة تعيين
+                        </button>
+                        <button class="btn btn-success" onclick="exportStatistics()">
+                            <i class="fas fa-download btn-icon"></i> تصدير الإحصائيات
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            // تحميل الإحصائيات المحفوظة
+            loadStatistics();
+        }
+
+        // إنشاء عنصر إحصائي
+        function createStatItem(label, id) {
+            return `
+                <div class="stat-item">
+                    <div class="stat-label">${label}</div>
+                    <input type="number" 
+                           id="${id}" 
+                           value="0" 
+                           min="0" 
+                           style="width: 100%; padding: 8px; text-align: center; border: 1px solid #ddd; border-radius: 4px; font-size: 1.2rem;"
+                           onchange="updateStatistic('${id}', this.value)">
+                </div>
+            `;
+        }
+
+        // تحديث إحصائية
+        function updateStatistic(id, value) {
+            let statistics = JSON.parse(localStorage.getItem('statistics') || '{}');
+            statistics[id] = parseInt(value) || 0;
+            localStorage.setItem('statistics', JSON.stringify(statistics));
+            
+            // تحديث الإجماليات
+            updateTotals();
+        }
+
+        // تحديث الإجماليات
+        function updateTotals() {
+            const statistics = JSON.parse(localStorage.getItem('statistics') || '{}');
+            
+            // حساب إجمالي مقابلات أولياء الأمور
+            const parentFields = [
+                'parentsAcademic', 'parentsFamily', 'parentsEmotional', 
+                'parentsHealth', 'parentsBehavioral', 'parentsAbsence',
+                'parentsEconomic', 'parentsOtherRelations', 'parentsTeacherRelations'
+            ];
+            
+            let totalParentMeetings = 0;
+            parentFields.forEach(field => {
+                totalParentMeetings += statistics[field] || 0;
+            });
+            
+            // حساب إجمالي مقابلات الطلبة
+            const studentFields = [
+                'studentsLate', 'studentsAbsence', 'studentsPsychological',
+                'studentsFamily', 'studentsEconomic', 'studentsExcellence',
+                'studentsSchoolRelations', 'studentsHealth', 'studentsOther'
+            ];
+            
+            let totalStudentMeetings = 0;
+            studentFields.forEach(field => {
+                totalStudentMeetings += statistics[field] || 0;
+            });
+            
+            // حساب إجمالي المقابلات
+            const totalMeetings = totalParentMeetings + totalStudentMeetings + (statistics.totalTeacherMeetings || 0);
+            
+            // تحديث القيم
+            const totalParentElem = document.getElementById('totalParentMeetings');
+            const totalStudentElem = document.getElementById('totalStudentMeetings');
+            const totalMeetingsElem = document.getElementById('totalMeetings');
+            
+            if (totalParentElem) totalParentElem.value = totalParentMeetings;
+            if (totalStudentElem) totalStudentElem.value = totalStudentMeetings;
+            if (totalMeetingsElem) totalMeetingsElem.value = totalMeetings;
+            
+            // حفظ القيم المحدثة
+            statistics.totalParentMeetings = totalParentMeetings;
+            statistics.totalStudentMeetings = totalStudentMeetings;
+            statistics.totalMeetings = totalMeetings;
+            localStorage.setItem('statistics', JSON.stringify(statistics));
+        }
+
+        // تحميل الإحصائيات
+        function loadStatistics() {
+            const statistics = JSON.parse(localStorage.getItem('statistics') || '{}');
+            
+            // تعيين القيم المخزنة
+            for (const [key, value] of Object.entries(statistics)) {
+                const input = document.getElementById(key);
+                if (input) {
+                    input.value = value;
+                }
+            }
+            
+            // تحديث الإجماليات
+            updateTotals();
+        }
+
+        // حفظ الإحصائيات
+        function saveStatistics() {
+            const statistics = {};
+            
+            // جمع جميع الحقول
+            const inputs = document.querySelectorAll('.statistics-grid input[type="number"]');
+            inputs.forEach(input => {
+                statistics[input.id] = parseInt(input.value) || 0;
+            });
+            
+            // حساب الإجماليات
+            updateTotals();
+            
+            // حفظ جميع الإحصائيات
+            localStorage.setItem('statistics', JSON.stringify(statistics));
+            showMessage('تم حفظ الإحصائيات بنجاح', 'success');
+        }
+
+        // إعادة تعيين الإحصائيات
+        function resetStatistics() {
+            if (confirm('هل تريد إعادة تعيين جميع الإحصائيات؟ سيتم حذف جميع البيانات.')) {
+                const inputs = document.querySelectorAll('.statistics-grid input[type="number"]');
+                inputs.forEach(input => {
+                    input.value = 0;
+                });
+                
+                localStorage.removeItem('statistics');
+                showMessage('تم إعادة تعيين الإحصائيات', 'info');
+            }
+        }
+
+        // تصدير الإحصائيات
+        function exportStatistics() {
+            const statistics = JSON.parse(localStorage.getItem('statistics') || '{}');
+            const date = new Date().toLocaleString('ar-IQ');
+            
+            let exportContent = `
+إحصائيات المقابلات - ${date}
+===================================
+
+أولياء أمور:
+--------------
+تحصيلية: ${statistics.parentsAcademic || 0}
+عائلية: ${statistics.parentsFamily || 0}
+عاطفية: ${statistics.parentsEmotional || 0}
+صحية: ${statistics.parentsHealth || 0}
+سلوكية: ${statistics.parentsBehavioral || 0}
+الغياب: ${statistics.parentsAbsence || 0}
+اقتصادية: ${statistics.parentsEconomic || 0}
+العلاقات الأخرى: ${statistics.parentsOtherRelations || 0}
+العلاقات مع المعلمين: ${statistics.parentsTeacherRelations || 0}
+
+المقابلة مع الطلبة:
+-------------------
+تأخر دراسي: ${statistics.studentsLate || 0}
+غياب: ${statistics.studentsAbsence || 0}
+نفسية: ${statistics.studentsPsychological || 0}
+عائلية: ${statistics.studentsFamily || 0}
+اقتصادية: ${statistics.studentsEconomic || 0}
+متفوقون وموهوبون: ${statistics.studentsExcellence || 0}
+علاقات الطالب بالمدرسة: ${statistics.studentsSchoolRelations || 0}
+حالات صحية: ${statistics.studentsHealth || 0}
+أخرى: ${statistics.studentsOther || 0}
+
+الإحصائيات الكلية:
+------------------
+إجمالي المقابلات: ${statistics.totalMeetings || 0}
+مقابلات أولياء الأمور: ${statistics.totalParentMeetings || 0}
+مقابلات الطلبة: ${statistics.totalStudentMeetings || 0}
+مقابلات معلمين: ${statistics.totalTeacherMeetings || 0}
+حالات تمت معالجتها: ${statistics.totalCasesSolved || 0}
+حالات قيد المتابعة: ${statistics.totalCasesInProgress || 0}
+`;
+
+            // إنشاء ملف نصي
+            const blob = new Blob([exportContent], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `إحصائيات المقابلات ${new Date().toISOString().split('T')[0]}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showMessage('تم تصدير الإحصائيات بنجاح', 'success');
+        }
+
+        // === تهيئة التطبيق عند تحميل الصفحة ===
+        document.addEventListener('DOMContentLoaded', function() {
+            // تهيئة التطبيق
+            initApp();
+        });
+
+        // حفظ نسخة من البيانات الهامة في ذاكرة التخزين المؤقت
+        window.addEventListener('beforeunload', function() {
+            localStorage.setItem('lastAccess', new Date().toISOString());
+        });
+
+        // اختبار اتصال الإنترنت
+        window.addEventListener('online', function() {
+            showMessage('تم استعادة الاتصال بالإنترنت', 'success');
+        });
+
+        window.addEventListener('offline', function() {
+            showMessage('أنت تعمل بدون اتصال بالإنترنت', 'info');
+        });
+    </script>
+</body>
+</html>
